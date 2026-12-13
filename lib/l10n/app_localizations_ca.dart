@@ -1,0 +1,302 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Catalan Valencian (`ca`).
+class AppLocalizationsCa extends AppLocalizations {
+  AppLocalizationsCa([String locale = 'ca']) : super(locale);
+
+  @override
+  String get appTitle => 'Cordada';
+
+  @override
+  String get appSubtitle => 'Sortides i seguiment per a grups excursionistes';
+
+  @override
+  String get loginTitle => 'Inicia sessió';
+
+  @override
+  String get registerTitle => 'Crear compte';
+
+  @override
+  String get profileTitle => 'El meu perfil';
+
+  @override
+  String get homeTitle => 'Inici';
+
+  @override
+  String get mapTab => 'Mapa';
+
+  @override
+  String get groupsTab => 'Grups';
+
+  @override
+  String get profileTab => 'Perfil';
+
+  @override
+  String get usernameOrEmailLabel => 'Usuari o correu electrònic';
+
+  @override
+  String get usernameLabel => 'Nom d\'usuari';
+
+  @override
+  String get emailLabel => 'Correu electrònic';
+
+  @override
+  String get passwordLabel => 'Contrasenya';
+
+  @override
+  String get confirmPasswordLabel => 'Confirma la contrasenya';
+
+  @override
+  String get firstNameLabel => 'Nom';
+
+  @override
+  String get lastNameLabel => 'Cognoms';
+
+  @override
+  String get phoneLabel => 'Telèfon';
+
+  @override
+  String get emergencyContactLabel => 'Contacte d\'emergència';
+
+  @override
+  String get languageLabel => 'Idioma';
+
+  @override
+  String get languageCatalan => 'Català';
+
+  @override
+  String get languageSpanish => 'Castellà';
+
+  @override
+  String get loginButton => 'Entrar';
+
+  @override
+  String get registerButton => 'Registrar-me';
+
+  @override
+  String get logoutButton => 'Tancar sessió';
+
+  @override
+  String get saveChangesButton => 'Desar canvis';
+
+  @override
+  String get noAccountPrompt => 'No tens compte?';
+
+  @override
+  String get createAccountAction => 'Crea\'n un';
+
+  @override
+  String get alreadyHaveAccountPrompt => 'Ja tens compte?';
+
+  @override
+  String get signInAction => 'Inicia sessió';
+
+  @override
+  String get fieldRequired => 'Aquest camp és obligatori';
+
+  @override
+  String get invalidEmail => 'Introdueix un correu electrònic vàlid';
+
+  @override
+  String get passwordTooShort =>
+      'La contrasenya ha de tenir almenys 4 caràcters';
+
+  @override
+  String get passwordsDoNotMatch => 'Les contrasenyes no coincideixen';
+
+  @override
+  String get invalidCredentials => 'Usuari o contrasenya incorrectes';
+
+  @override
+  String get networkError =>
+      'No s\'ha pogut connectar amb el servidor. Comprova la connexió.';
+
+  @override
+  String get sessionExpired => 'La sessió ha caducat. Torna a iniciar sessió.';
+
+  @override
+  String get unexpectedError => 'S\'ha produït un error inesperat.';
+
+  @override
+  String get profileUpdated => 'Perfil actualitzat correctament';
+
+  @override
+  String get logoutConfirmTitle => 'Tancar sessió';
+
+  @override
+  String get logoutConfirmMessage => 'Segur que vols tancar la sessió?';
+
+  @override
+  String get cancel => 'Cancel·lar';
+
+  @override
+  String get confirm => 'Confirmar';
+
+  @override
+  String welcomeUser(String name) {
+    return 'Hola, $name!';
+  }
+
+  @override
+  String get mapPlaceholderTitle => 'Mapa i gravació GPS';
+
+  @override
+  String get mapPlaceholderSubtitle =>
+      'Proper pas: mapa MapLibre, posició en temps real i gravació de tracks.';
+
+  @override
+  String get groupsPlaceholderTitle => 'Grups i sortides';
+
+  @override
+  String get groupsPlaceholderSubtitle =>
+      'Proper pas: llista de grups excursionistes, rutes GPX i sortides actives.';
+
+  @override
+  String get retry => 'Tornar a intentar';
+
+  @override
+  String get loadingSession => 'Comprovant sessió...';
+
+  @override
+  String get recordTab => 'Gravar';
+
+  @override
+  String get exploreTab => 'Explorar';
+
+  @override
+  String get exploreOutingsTitle => 'Sortides programades';
+
+  @override
+  String get exploreOutingsSubtitle =>
+      'Aquí apareixeran les sortides programades pel teu Grup Excursionista.';
+
+  @override
+  String get startRecording => 'Iniciar gravació';
+
+  @override
+  String get pauseRecording => 'Pausar';
+
+  @override
+  String get resumeRecording => 'Reprendre';
+
+  @override
+  String get stopRecording => 'Aturar';
+
+  @override
+  String get stopRecordingConfirmTitle => 'Aturar gravació';
+
+  @override
+  String get stopRecordingConfirmMessage =>
+      'Vols finalitzar la gravació del track actual?';
+
+  @override
+  String get recordingActiveLabel => 'Gravant';
+
+  @override
+  String get recordingPausedLabel => 'En pausa';
+
+  @override
+  String get centerOnLocationTooltip => 'Centrar a la meva posició';
+
+  @override
+  String get distanceLabel => 'Distància';
+
+  @override
+  String get ascentLabel => 'Desnivell +';
+
+  @override
+  String get durationLabel => 'Temps';
+
+  @override
+  String get gpsSignalWaiting => 'Cercant senyal GPS...';
+
+  @override
+  String get gpsDisabledTitle => 'GPS desactivat';
+
+  @override
+  String get gpsDisabledMessage =>
+      'Cal activar la ubicació del dispositiu per mostrar la teva posició i gravar rutes.';
+
+  @override
+  String get openSettings => 'Obrir ajustos';
+
+  @override
+  String get continueAction => 'Continuar';
+
+  @override
+  String get permissionBasicLocationTitle => 'Permís d\'ubicació';
+
+  @override
+  String get permissionBasicLocationMessage =>
+      'Cordada necessita accedir a la teva ubicació GPS per situar-te al mapa i seguir les rutes del grup.';
+
+  @override
+  String get permissionBackgroundTitle => 'Ubicació en segon pla';
+
+  @override
+  String get permissionBackgroundMessage =>
+      'Per continuar gravant el teu recorregut amb la pantalla apagada o l\'app en segon pla, selecciona «Permetre sempre» a la pantalla següent.';
+
+  @override
+  String get permissionBackgroundSettingsTitle =>
+      'Permís d\'ubicació bloquejat';
+
+  @override
+  String get permissionBackgroundSettingsMessage =>
+      'El permís d\'ubicació «Sempre» està bloquejat. Obre els ajustos de l\'aplicació i activa\'l per poder gravar en segon pla.';
+
+  @override
+  String get permissionNotificationsTitle => 'Permís de notificacions';
+
+  @override
+  String get permissionNotificationsMessage =>
+      'Android requereix mostrar una notificació activa mentre graves perquè el sistema operatiu no tanqui el seguiment GPS en segon pla.';
+
+  @override
+  String get outingsEmptyTitle => 'Cap sortida programada';
+
+  @override
+  String get outingsEmptySubtitle =>
+      'Quan el teu Grup Excursionista programi una sortida, apareixerà aquí.';
+
+  @override
+  String get outingsLoadError => 'No s\'han pogut carregar les sortides.';
+
+  @override
+  String get loadRouteOnMap => 'Veure ruta al mapa';
+
+  @override
+  String get routeLoadedOnMap => 'Ruta carregada al mapa';
+
+  @override
+  String get routeNoTrackAvailable => 'Aquesta ruta encara no té traçat GPX';
+
+  @override
+  String get difficultyEasy => 'Fàcil';
+
+  @override
+  String get difficultyModerate => 'Moderada';
+
+  @override
+  String get difficultyHard => 'Difícil';
+
+  @override
+  String get difficultyVeryHard => 'Molt difícil';
+
+  @override
+  String get statusPlanned => 'Planificada';
+
+  @override
+  String get statusActive => 'En curs';
+
+  @override
+  String get statusFinished => 'Finalitzada';
+
+  @override
+  String get statusCancelled => 'Cancel·lada';
+}
