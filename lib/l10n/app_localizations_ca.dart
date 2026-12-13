@@ -299,4 +299,71 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get statusCancelled => 'Cancel·lada';
+
+  @override
+  String get elevationProfileTitle => 'Perfil d\'elevació';
+
+  @override
+  String get elevationProfileTooltip => 'Veure perfil d\'elevació';
+
+  @override
+  String get minElevationLabel => 'Alt. mín.';
+
+  @override
+  String get maxElevationLabel => 'Alt. màx.';
+
+  @override
+  String get descentLabel => 'Desnivell -';
+
+  @override
+  String get closeAction => 'Tancar';
+
+  @override
+  String get noElevationData => 'Aquesta ruta no conté dades d\'altitud.';
+
+  @override
+  String get selectOutingTitle => 'Selecciona una sortida';
+
+  @override
+  String get selectOutingSubtitle =>
+      'Tria la sortida activa del teu grup per enviar el teu recorregut en temps real.';
+
+  @override
+  String get recordLocalOnly => 'Gravar només en local';
+
+  @override
+  String get noActiveOutings =>
+      'No hi ha sortides actives o planificades al teu grup.';
+
+  @override
+  String pendingSyncLabel(int count) {
+    return '$count pendents';
+  }
+
+  @override
+  String get syncedLabel => 'Sincronitzat';
+
+  @override
+  String get syncingLabel => 'Sincronitzant...';
+
+  @override
+  String get changePhotoTitle => 'Foto de perfil';
+
+  @override
+  String get takePhotoAction => 'Fer una foto';
+
+  @override
+  String get chooseFromGalleryAction => 'Triar de la galeria';
+
+  @override
+  String get removePhotoAction => 'Eliminar foto';
+
+  @override
+  String get cropPhotoTitle => 'Retallar foto';
+
+  @override
+  String get avatarUpdated => 'Foto de perfil actualitzada';
+
+  @override
+  String get avatarRemoved => 'Foto de perfil eliminada';
 }

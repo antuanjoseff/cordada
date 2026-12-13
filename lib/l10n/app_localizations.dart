@@ -649,6 +649,132 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'Cancel·lada'**
   String get statusCancelled;
+
+  /// No description provided for @elevationProfileTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Perfil d\'elevació'**
+  String get elevationProfileTitle;
+
+  /// No description provided for @elevationProfileTooltip.
+  ///
+  /// In ca, this message translates to:
+  /// **'Veure perfil d\'elevació'**
+  String get elevationProfileTooltip;
+
+  /// No description provided for @minElevationLabel.
+  ///
+  /// In ca, this message translates to:
+  /// **'Alt. mín.'**
+  String get minElevationLabel;
+
+  /// No description provided for @maxElevationLabel.
+  ///
+  /// In ca, this message translates to:
+  /// **'Alt. màx.'**
+  String get maxElevationLabel;
+
+  /// No description provided for @descentLabel.
+  ///
+  /// In ca, this message translates to:
+  /// **'Desnivell -'**
+  String get descentLabel;
+
+  /// No description provided for @closeAction.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tancar'**
+  String get closeAction;
+
+  /// No description provided for @noElevationData.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquesta ruta no conté dades d\'altitud.'**
+  String get noElevationData;
+
+  /// No description provided for @selectOutingTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Selecciona una sortida'**
+  String get selectOutingTitle;
+
+  /// No description provided for @selectOutingSubtitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tria la sortida activa del teu grup per enviar el teu recorregut en temps real.'**
+  String get selectOutingSubtitle;
+
+  /// No description provided for @recordLocalOnly.
+  ///
+  /// In ca, this message translates to:
+  /// **'Gravar només en local'**
+  String get recordLocalOnly;
+
+  /// No description provided for @noActiveOutings.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hi ha sortides actives o planificades al teu grup.'**
+  String get noActiveOutings;
+
+  /// No description provided for @pendingSyncLabel.
+  ///
+  /// In ca, this message translates to:
+  /// **'{count} pendents'**
+  String pendingSyncLabel(int count);
+
+  /// No description provided for @syncedLabel.
+  ///
+  /// In ca, this message translates to:
+  /// **'Sincronitzat'**
+  String get syncedLabel;
+
+  /// No description provided for @syncingLabel.
+  ///
+  /// In ca, this message translates to:
+  /// **'Sincronitzant...'**
+  String get syncingLabel;
+
+  /// No description provided for @changePhotoTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Foto de perfil'**
+  String get changePhotoTitle;
+
+  /// No description provided for @takePhotoAction.
+  ///
+  /// In ca, this message translates to:
+  /// **'Fer una foto'**
+  String get takePhotoAction;
+
+  /// No description provided for @chooseFromGalleryAction.
+  ///
+  /// In ca, this message translates to:
+  /// **'Triar de la galeria'**
+  String get chooseFromGalleryAction;
+
+  /// No description provided for @removePhotoAction.
+  ///
+  /// In ca, this message translates to:
+  /// **'Eliminar foto'**
+  String get removePhotoAction;
+
+  /// No description provided for @cropPhotoTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Retallar foto'**
+  String get cropPhotoTitle;
+
+  /// No description provided for @avatarUpdated.
+  ///
+  /// In ca, this message translates to:
+  /// **'Foto de perfil actualitzada'**
+  String get avatarUpdated;
+
+  /// No description provided for @avatarRemoved.
+  ///
+  /// In ca, this message translates to:
+  /// **'Foto de perfil eliminada'**
+  String get avatarRemoved;
 }
 
 class _AppLocalizationsDelegate

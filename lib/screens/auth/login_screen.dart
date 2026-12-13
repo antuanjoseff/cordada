@@ -84,10 +84,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Icon(
-                      Icons.terrain_rounded,
-                      size: 64,
-                      color: theme.colorScheme.primary,
+                    Center(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(22),
+                        child: Image.asset(
+                          'assets/icon/cordada_icon.png',
+                          width: 88,
+                          height: 88,
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 12),
                     Text(

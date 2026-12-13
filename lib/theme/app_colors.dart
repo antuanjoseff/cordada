@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 /// Paleta centralitzada de Cordada (color central: morat).
 /// Modificar aquests valors actualitza tota l'aplicació de cop.
 abstract final class AppColors {
-  // Color central morat
+  // Color central morat + accent ambre daurat (la cordada)
   static const Color primary = Color(0xFF6A1B9A);
   static const Color primaryLight = Color(0xFF9C4DCC);
   static const Color primaryDark = Color(0xFF4A148C);
   static const Color secondary = Color(0xFFAB47BC);
+  static const Color accent = Color(0xFFFFB300);
+  static const Color accentDark = Color(0xFFFB8C00);
 
   // Superfícies
   static const Color surfaceLight = Color(0xFFFAF7FC);

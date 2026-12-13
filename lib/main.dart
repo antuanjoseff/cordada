@@ -50,16 +50,18 @@ class _SplashScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
     return Scaffold(
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.terrain_rounded,
-              size: 64,
-              color: theme.colorScheme.primary,
+            ClipRRect(
+              borderRadius: BorderRadius.circular(22),
+              child: Image.asset(
+                'assets/icon/cordada_icon.png',
+                width: 88,
+                height: 88,
+              ),
             ),
             const SizedBox(height: 16),
             const CircularProgressIndicator(),

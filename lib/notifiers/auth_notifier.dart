@@ -232,6 +232,60 @@ class AuthNotifier extends Notifier<AuthState> {
     }
   }
 
+  Future<bool> uploadAvatar(String filePath) async {
+    state = state.copyWith(isSubmitting: true, clearError: true);
+    try {
+      final updated = await ref.read(authServiceProvider).uploadAvatar(filePath);
+      state = state.copyWith(
+        user: updated,
+        isSubmitting: false,
+        clearError: true,
+      );
+      return true;
+    } on ApiException catch (e) {
+      if (e.isUnauthorized) return false;
+      state = state.copyWith(
+        isSubmitting: false,
+        errorMessage: e.message,
+        fieldErrors: e.fieldErrors,
+      );
+      return false;
+    } catch (_) {
+      state = state.copyWith(
+        isSubmitting: false,
+        errorMessage: 'unexpected_error',
+      );
+      return false;
+    }
+  }
+
+  Future<bool> removeAvatar() async {
+    state = state.copyWith(isSubmitting: true, clearError: true);
+    try {
+      final updated = await ref.read(authServiceProvider).removeAvatar();
+      state = state.copyWith(
+        user: updated,
+        isSubmitting: false,
+        clearError: true,
+      );
+      return true;
+    } on ApiException catch (e) {
+      if (e.isUnauthorized) return false;
+      state = state.copyWith(
+        isSubmitting: false,
+        errorMessage: e.message,
+        fieldErrors: e.fieldErrors,
+      );
+      return false;
+    } catch (_) {
+      state = state.copyWith(
+        isSubmitting: false,
+        errorMessage: 'unexpected_error',
+      );
+      return false;
+    }
+  }
+
   Future<void> logout() async {
     state = state.copyWith(isSubmitting: true, clearError: true);
     await ref.read(authServiceProvider).logout();

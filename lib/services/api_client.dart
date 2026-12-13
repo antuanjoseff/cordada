@@ -171,6 +171,62 @@ class ApiClient {
     );
   }
 
+  /// Envia una petició PATCH multipart (p. ex. pujar foto de perfil) amb
+  /// autenticació JWT i auto-refresh en 401.
+  Future<dynamic> patchMultipart(
+    String path, {
+    required String fileField,
+    required String filePath,
+    Map<String, String> fields = const {},
+    bool isRetryAfterRefresh = false,
+  }) async {
+    final uri = _buildUri(path);
+    final request = http.MultipartRequest('PATCH', uri)
+      ..headers['Accept'] = 'application/json'
+      ..fields.addAll(fields);
+
+    final token = await tokenStorage.readAccessToken();
+    if (token != null && token.isNotEmpty) {
+      request.headers['Authorization'] = 'Bearer $token';
+    }
+
+    request.files.add(await http.MultipartFile.fromPath(fileField, filePath));
+
+    http.Response response;
+    try {
+      final streamed = await _httpClient.send(request).timeout(timeout);
+      response = await http.Response.fromStream(streamed);
+    } on SocketException {
+      throw const ApiException(message: 'network_error', isNetworkError: true);
+    } on TimeoutException {
+      throw const ApiException(message: 'network_error', isNetworkError: true);
+    } on http.ClientException {
+      throw const ApiException(message: 'network_error', isNetworkError: true);
+    }
+
+    if (response.statusCode == 401 && !isRetryAfterRefresh) {
+      final refreshed = await refreshAccessToken();
+      if (refreshed) {
+        return patchMultipart(
+          path,
+          fileField: fileField,
+          filePath: filePath,
+          fields: fields,
+          isRetryAfterRefresh: true,
+        );
+      }
+      await tokenStorage.clearTokens();
+      onSessionExpired?.call();
+      throw const ApiException(
+        statusCode: 401,
+        message: 'session_expired',
+        isUnauthorized: true,
+      );
+    }
+
+    return _handleResponse(response);
+  }
+
   Future<dynamic> _send({
     required String method,
     required String path,

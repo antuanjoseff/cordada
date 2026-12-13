@@ -42,6 +42,7 @@ dependencies:
   http:
   gpx:
   xml:
+  path:
   path_provider:
   shared_preferences:
   share_plus:
@@ -49,6 +50,8 @@ dependencies:
   archive:
   sqflite:
   flutter_secure_storage:
+  image_picker:
+  image_cropper:
 
 dev_dependencies:
   flutter_test:
@@ -79,6 +82,7 @@ flutter:
   uses-material-design: true
 
   assets:
+    - assets/icon/cordada_icon.png
     - assets/osm_style.json
     - assets/osm_bright_offline.json
     - assets/world_offline_style.json

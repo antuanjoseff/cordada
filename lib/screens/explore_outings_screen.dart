@@ -6,6 +6,7 @@ import 'package:cordada/models/outing.dart';
 import 'package:cordada/notifiers/outings_notifier.dart';
 import 'package:cordada/services/api_client.dart';
 import 'package:cordada/theme/app_colors.dart';
+import 'package:cordada/widgets/elevation_profile_modal.dart';
 
 /// Pestanya "Explorar": mostra les sortides programades del Grup Excursionista
 /// al qual pertany l'usuari loginat i permet carregar la ruta al mapa.
@@ -230,11 +231,41 @@ class _ExploreOutingsScreenState extends ConsumerState<ExploreOutingsScreen> {
                           ],
                         ),
                         const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          outing.titolEfectiu,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                outing.titolEfectiu,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: l10n.elevationProfileTooltip,
+                              visualDensity: VisualDensity.compact,
+                              color: theme.colorScheme.primary,
+                              onPressed: () {
+                                if (!outing.ruta.teTracat) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(l10n.routeNoTrackAvailable),
+                                    ),
+                                  );
+                                  return;
+                                }
+                                showElevationProfileModal(
+                                  context,
+                                  outing: outing,
+                                  loadDetail: () => ref
+                                      .read(outingsServiceProvider)
+                                      .fetchOutingDetail(outing.id),
+                                );
+                              },
+                              icon: const Icon(Icons.area_chart_rounded),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         Row(
@@ -262,48 +293,62 @@ class _ExploreOutingsScreenState extends ConsumerState<ExploreOutingsScreen> {
                             style: theme.textTheme.bodyMedium,
                           ),
                         ],
-                        const SizedBox(height: AppSpacing.sm + 4),
-                        Wrap(
-                          spacing: AppSpacing.sm,
-                          runSpacing: AppSpacing.xs,
+                        const SizedBox(height: AppSpacing.sm),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            if (outing.ruta.distanciaM != null)
-                              _StatChip(
-                                icon: Icons.straighten_rounded,
-                                label: _formatDistanceKm(outing.ruta.distanciaM!),
-                              ),
-                            if (outing.ruta.desnivellPositiuM != null)
-                              _StatChip(
-                                icon: Icons.trending_up_rounded,
-                                label: '+${outing.ruta.desnivellPositiuM} m',
-                              ),
-                            _StatChip(
-                              icon: Icons.terrain_rounded,
-                              label: _difficultyLabel(
-                                l10n,
-                                outing.ruta.dificultat,
+                            Expanded(
+                              child: Wrap(
+                                spacing: AppSpacing.sm,
+                                runSpacing: AppSpacing.xs,
+                                children: [
+                                  if (outing.ruta.distanciaM != null)
+                                    _StatChip(
+                                      icon: Icons.straighten_rounded,
+                                      label: _formatDistanceKm(
+                                        outing.ruta.distanciaM!,
+                                      ),
+                                    ),
+                                  if (outing.ruta.desnivellPositiuM != null)
+                                    _StatChip(
+                                      icon: Icons.trending_up_rounded,
+                                      label:
+                                          '+${outing.ruta.desnivellPositiuM} m',
+                                    ),
+                                  _StatChip(
+                                    icon: Icons.terrain_rounded,
+                                    label: _difficultyLabel(
+                                      l10n,
+                                      outing.ruta.dificultat,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
+                            const SizedBox(width: AppSpacing.xs),
+                            TextButton.icon(
+                              onPressed: isLoadingThis
+                                  ? null
+                                  : () => _onLoadOnMap(outing),
+                              style: TextButton.styleFrom(
+                                visualDensity: VisualDensity.compact,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
+                              ),
+                              icon: isLoadingThis
+                                  ? const SizedBox(
+                                      width: 15,
+                                      height: 15,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : const Icon(Icons.map_outlined, size: 18),
+                              label: Text(l10n.loadRouteOnMap),
+                            ),
                           ],
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        SizedBox(
-                          width: double.infinity,
-                          child: FilledButton.icon(
-                            onPressed: isLoadingThis
-                                ? null
-                                : () => _onLoadOnMap(outing),
-                            icon: isLoadingThis
-                                ? const SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : const Icon(Icons.map_rounded),
-                            label: Text(l10n.loadRouteOnMap),
-                          ),
                         ),
                       ],
                     ),

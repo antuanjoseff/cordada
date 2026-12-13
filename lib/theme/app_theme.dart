@@ -13,6 +13,7 @@ abstract final class AppTheme {
       seedColor: AppColors.primary,
       primary: isDark ? AppColors.primaryLight : AppColors.primary,
       secondary: AppColors.secondary,
+      tertiary: AppColors.accent,
       brightness: brightness,
       surface: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
     );

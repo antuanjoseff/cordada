@@ -124,6 +124,30 @@ class AuthService {
     return AuthUser.fromJson(data);
   }
 
+  Future<AuthUser> uploadAvatar(String filePath) async {
+    final data = await _api.patchMultipart(
+      '/auth/me/',
+      fileField: 'avatar',
+      filePath: filePath,
+    );
+    if (data is! Map<String, dynamic>) {
+      throw const ApiException(message: 'unexpected_error');
+    }
+    return AuthUser.fromJson(data);
+  }
+
+  Future<AuthUser> removeAvatar() async {
+    final data = await _api.patch(
+      '/auth/me/',
+      authenticated: true,
+      body: {'avatar': null},
+    );
+    if (data is! Map<String, dynamic>) {
+      throw const ApiException(message: 'unexpected_error');
+    }
+    return AuthUser.fromJson(data);
+  }
+
   Future<void> logout() async {
     final refresh = await _api.tokenStorage.readRefreshToken();
     try {

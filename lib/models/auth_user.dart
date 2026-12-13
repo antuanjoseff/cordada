@@ -8,6 +8,7 @@ class AuthUser {
   final String telefon;
   final String contacteEmergencia;
   final String idioma;
+  final String? avatarUrl;
 
   const AuthUser({
     required this.id,
@@ -18,6 +19,7 @@ class AuthUser {
     this.telefon = '',
     this.contacteEmergencia = '',
     this.idioma = 'ca',
+    this.avatarUrl,
   });
 
   String get displayName {
@@ -35,6 +37,7 @@ class AuthUser {
       telefon: (json['telefon'] as String?) ?? '',
       contacteEmergencia: (json['contacte_emergencia'] as String?) ?? '',
       idioma: (json['idioma'] as String?) ?? 'ca',
+      avatarUrl: json['avatar'] as String?,
     );
   }
 
@@ -58,6 +61,8 @@ class AuthUser {
     String? telefon,
     String? contacteEmergencia,
     String? idioma,
+    String? avatarUrl,
+    bool clearAvatar = false,
   }) {
     return AuthUser(
       id: id ?? this.id,
@@ -68,6 +73,7 @@ class AuthUser {
       telefon: telefon ?? this.telefon,
       contacteEmergencia: contacteEmergencia ?? this.contacteEmergencia,
       idioma: idioma ?? this.idioma,
+      avatarUrl: clearAvatar ? null : (avatarUrl ?? this.avatarUrl),
     );
   }
 }

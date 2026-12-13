@@ -300,4 +300,71 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get statusCancelled => 'Cancelada';
+
+  @override
+  String get elevationProfileTitle => 'Perfil de elevación';
+
+  @override
+  String get elevationProfileTooltip => 'Ver perfil de elevación';
+
+  @override
+  String get minElevationLabel => 'Alt. mín.';
+
+  @override
+  String get maxElevationLabel => 'Alt. máx.';
+
+  @override
+  String get descentLabel => 'Desnivel -';
+
+  @override
+  String get closeAction => 'Cerrar';
+
+  @override
+  String get noElevationData => 'Esta ruta no contiene datos de altitud.';
+
+  @override
+  String get selectOutingTitle => 'Selecciona una salida';
+
+  @override
+  String get selectOutingSubtitle =>
+      'Elige la salida activa de tu grupo para enviar tu recorrido en tiempo real.';
+
+  @override
+  String get recordLocalOnly => 'Grabar solo en local';
+
+  @override
+  String get noActiveOutings =>
+      'No hay salidas activas o planificadas en tu grupo.';
+
+  @override
+  String pendingSyncLabel(int count) {
+    return '$count pendientes';
+  }
+
+  @override
+  String get syncedLabel => 'Sincronizado';
+
+  @override
+  String get syncingLabel => 'Sincronizando...';
+
+  @override
+  String get changePhotoTitle => 'Foto de perfil';
+
+  @override
+  String get takePhotoAction => 'Hacer una foto';
+
+  @override
+  String get chooseFromGalleryAction => 'Elegir de la galería';
+
+  @override
+  String get removePhotoAction => 'Eliminar foto';
+
+  @override
+  String get cropPhotoTitle => 'Recortar foto';
+
+  @override
+  String get avatarUpdated => 'Foto de perfil actualizada';
+
+  @override
+  String get avatarRemoved => 'Foto de perfil eliminada';
 }

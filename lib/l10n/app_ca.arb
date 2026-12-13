@@ -101,5 +101,33 @@
   "statusPlanned": "Planificada",
   "statusActive": "En curs",
   "statusFinished": "Finalitzada",
-  "statusCancelled": "Cancel·lada"
+  "statusCancelled": "Cancel·lada",
+  "elevationProfileTitle": "Perfil d'elevació",
+  "elevationProfileTooltip": "Veure perfil d'elevació",
+  "minElevationLabel": "Alt. mín.",
+  "maxElevationLabel": "Alt. màx.",
+  "descentLabel": "Desnivell -",
+  "closeAction": "Tancar",
+  "noElevationData": "Aquesta ruta no conté dades d'altitud.",
+  "selectOutingTitle": "Selecciona una sortida",
+  "selectOutingSubtitle": "Tria la sortida activa del teu grup per enviar el teu recorregut en temps real.",
+  "recordLocalOnly": "Gravar només en local",
+  "noActiveOutings": "No hi ha sortides actives o planificades al teu grup.",
+  "pendingSyncLabel": "{count} pendents",
+  "@pendingSyncLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncedLabel": "Sincronitzat",
+  "syncingLabel": "Sincronitzant...",
+  "changePhotoTitle": "Foto de perfil",
+  "takePhotoAction": "Fer una foto",
+  "chooseFromGalleryAction": "Triar de la galeria",
+  "removePhotoAction": "Eliminar foto",
+  "cropPhotoTitle": "Retallar foto",
+  "avatarUpdated": "Foto de perfil actualitzada",
+  "avatarRemoved": "Foto de perfil eliminada"
 }

@@ -26,6 +26,38 @@ final homeTabProvider = NotifierProvider<HomeTabNotifier, int>(
   HomeTabNotifier.new,
 );
 
+/// Senyal que s'incrementa cada cop que l'usuari prem el botó "Gravar" del menú
+/// inferior per mostrar temporalment el submenú de gravació sobre el mapa.
+class RecordSubmenuTriggerNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void show() {
+    state = state + 1;
+  }
+}
+
+final recordSubmenuTriggerProvider =
+    NotifierProvider<RecordSubmenuTriggerNotifier, int>(
+  RecordSubmenuTriggerNotifier.new,
+);
+
+/// Mode pantalla completa del mapa (activat amb long-press, desactivat amb click).
+class MapFullScreenNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void setFullScreen(bool value) {
+    if (state != value) {
+      state = value;
+    }
+  }
+}
+
+final mapFullScreenProvider = NotifierProvider<MapFullScreenNotifier, bool>(
+  MapFullScreenNotifier.new,
+);
+
 /// Sortida seleccionada actualment (amb la seva ruta carregada al mapa).
 class SelectedOutingNotifier extends Notifier<Outing?> {
   @override

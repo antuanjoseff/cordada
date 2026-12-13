@@ -1,19 +1,26 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
 import 'package:cordada/l10n/app_localizations.dart';
 import 'package:cordada/models/gps_permission.dart';
 import 'package:cordada/models/track.dart';
 import 'package:cordada/models/user_position.dart';
+import 'package:cordada/notifiers/helpers/thresholds.dart';
 import 'package:cordada/notifiers/imported_track_notifier.dart';
 import 'package:cordada/notifiers/location_notifier.dart';
+import 'package:cordada/notifiers/outings_notifier.dart';
 import 'package:cordada/notifiers/permissions_notifier.dart';
 import 'package:cordada/notifiers/recording_notifier.dart';
+import 'package:cordada/notifiers/track_sync_notifier.dart';
 import 'package:cordada/services/permissions_service.dart';
 import 'package:cordada/theme/app_colors.dart';
 import 'package:cordada/utils/map_animator.dart';
 import 'package:cordada/utils/map_layers.dart';
+import 'package:cordada/widgets/outing_selector_modal.dart';
 
 /// Pantalla principal post-login: mapa MapLibre a pantalla completa (excepte
 /// AppBar i menú inferior) amb posició GPS en temps real i gravació de tracks.
@@ -33,10 +40,14 @@ class _MapRecordingScreenState extends ConsumerState<MapRecordingScreen>
   MapLibreMapController? _mapController;
   MapAnimator? _mapAnimator;
   bool _styleReady = false;
-  bool _userMovedMap = false;
+  bool _smartCenterEnabled = true;
+  bool _isProgrammaticMove = false;
+  LatLng? _lastCameraCenter;
   bool _hasCenteredOnFirstFix = false;
   bool _isForeground = true;
   bool _permissionFlowRequested = false;
+  bool _showRecordingSubmenu = false;
+  Timer? _submenuHideTimer;
 
   @override
   void initState() {
@@ -49,10 +60,30 @@ class _MapRecordingScreenState extends ConsumerState<MapRecordingScreen>
 
   @override
   void dispose() {
+    _submenuHideTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _mapAnimator?.suspend();
     ref.read(locationProvider.notifier).saveCurrentPositionToPrefs();
     super.dispose();
+  }
+
+  void _revealRecordingSubmenu() {
+    _submenuHideTimer?.cancel();
+    if (!_showRecordingSubmenu) {
+      setState(() => _showRecordingSubmenu = true);
+    }
+    _submenuHideTimer = Timer(TrackThresholds.submenuAutoHideDelay, () {
+      if (mounted && _showRecordingSubmenu) {
+        setState(() => _showRecordingSubmenu = false);
+      }
+    });
+  }
+
+  void _hideRecordingSubmenu() {
+    _submenuHideTimer?.cancel();
+    if (_showRecordingSubmenu) {
+      setState(() => _showRecordingSubmenu = false);
+    }
   }
 
   @override
@@ -83,6 +114,29 @@ class _MapRecordingScreenState extends ConsumerState<MapRecordingScreen>
     }
   }
 
+  Future<void> _animateCameraProgrammatically(
+    CameraUpdate update, {
+    LatLng? targetCenter,
+  }) async {
+    final controller = _mapController;
+    if (controller == null || !_styleReady || !_isForeground) return;
+    _isProgrammaticMove = true;
+    if (targetCenter != null) {
+      _lastCameraCenter = targetCenter;
+    }
+    try {
+      await controller.animateCamera(update);
+    } catch (_) {
+      // Ignora errors si el mapa s'està destruint o en segon pla.
+    } finally {
+      Future.delayed(const Duration(milliseconds: 300), () {
+        if (mounted) {
+          _isProgrammaticMove = false;
+        }
+      });
+    }
+  }
+
   Future<void> _onStyleLoaded() async {
     final controller = _mapController;
     if (controller == null || !mounted) return;
@@ -102,9 +156,14 @@ class _MapRecordingScreenState extends ConsumerState<MapRecordingScreen>
       );
       if (!_hasCenteredOnFirstFix) {
         _hasCenteredOnFirstFix = true;
+        _isProgrammaticMove = true;
+        _lastCameraCenter = currentPos.position;
         await controller.moveCamera(
           CameraUpdate.newLatLngZoom(currentPos.position, _trackingZoom),
         );
+        Future.delayed(const Duration(milliseconds: 300), () {
+          if (mounted) _isProgrammaticMove = false;
+        });
       }
     }
 
@@ -117,13 +176,13 @@ class _MapRecordingScreenState extends ConsumerState<MapRecordingScreen>
     if (currentTrack.coordinates.isNotEmpty) {
       _mapAnimator?.updateFromTrack(
         currentTrack,
-        _userMovedMap,
+        !_smartCenterEnabled,
         isForeground: _isForeground,
       );
     }
   }
 
-  Future<void> _centerOnUser() async {
+  Future<void> _enableSmartCenter() async {
     final pos = ref.read(locationProvider);
     final controller = _mapController;
     if (pos == null || controller == null) {
@@ -136,14 +195,34 @@ class _MapRecordingScreenState extends ConsumerState<MapRecordingScreen>
     }
 
     setState(() {
-      _userMovedMap = false;
+      _smartCenterEnabled = true;
     });
-    await controller.animateCamera(
-      CameraUpdate.newLatLngZoom(pos.position, _trackingZoom),
+    final currentZoom = controller.cameraPosition?.zoom ?? _trackingZoom;
+    final targetZoom = currentZoom < 14.0 ? _trackingZoom : currentZoom;
+    await _animateCameraProgrammatically(
+      CameraUpdate.newLatLngZoom(pos.position, targetZoom),
+      targetCenter: pos.position,
     );
   }
 
   Future<void> _handleStartRecording() async {
+    _hideRecordingSubmenu();
+    // 1. Si no hi ha cap sortida seleccionada, mostrem selector ràpid de les
+    //    sortides actives del grup perquè el track s'enviï al backend.
+    if (ref.read(selectedOutingProvider) == null) {
+      final selection = await showQuickOutingSelectorModal(context);
+      if (!mounted || selection == null) return;
+
+      if (selection is OutingSelected) {
+        ref.read(selectedOutingProvider.notifier).setOuting(selection.outing);
+        if (selection.outing.ruta.teTracat) {
+          // Carreguem la ruta planificada al mapa en segon pla sense bloquejar
+          ref.read(outingsProvider.notifier).loadOutingOnMap(selection.outing.id);
+        }
+      }
+    }
+
+    if (!mounted) return;
     final granted =
         await PermissionsService.ensureRecordingPermissionsWithDialogs(context);
     if (!mounted) return;
@@ -154,12 +233,20 @@ class _MapRecordingScreenState extends ConsumerState<MapRecordingScreen>
     await ref.read(locationProvider.notifier).startGps();
     _mapAnimator?.clear();
     setState(() {
-      _userMovedMap = false;
+      _smartCenterEnabled = true;
     });
+    final currentPos = ref.read(locationProvider);
+    if (currentPos != null) {
+      await _animateCameraProgrammatically(
+        CameraUpdate.newLatLngZoom(currentPos.position, _trackingZoom),
+        targetCenter: currentPos.position,
+      );
+    }
     ref.read(trackRecordingProvider.notifier).startRecording();
   }
 
   Future<void> _handleStopRecording() async {
+    _hideRecordingSubmenu();
     final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,
@@ -203,6 +290,9 @@ class _MapRecordingScreenState extends ConsumerState<MapRecordingScreen>
     final theme = Theme.of(context);
     final track = ref.watch(trackRecordingProvider);
     final position = ref.watch(locationProvider);
+    final activeOuting = ref.watch(selectedOutingProvider);
+    final syncState = ref.watch(trackSyncProvider);
+    final isFullScreen = ref.watch(mapFullScreenProvider);
 
     ref.listen<UserPosition?>(locationProvider, (prev, next) {
       if (next == null || !_styleReady || _mapController == null) return;
@@ -210,11 +300,39 @@ class _MapRecordingScreenState extends ConsumerState<MapRecordingScreen>
         next.position,
         isForeground: _isForeground,
       );
-      if (!_hasCenteredOnFirstFix && next.accuracy < 500) {
+
+      final isRealSignal = next.accuracy < 500;
+      if (!_hasCenteredOnFirstFix && isRealSignal) {
         _hasCenteredOnFirstFix = true;
-        _mapController?.animateCamera(
+        _animateCameraProgrammatically(
           CameraUpdate.newLatLngZoom(next.position, _trackingZoom),
+          targetCenter: next.position,
         );
+        return;
+      }
+
+      final recState = ref.read(trackRecordingProvider).recordingState;
+      // Quan s'està gravant, MapAnimator ja gestiona el SmartCenter al final
+      // de cada segment animat; aquí només centrem en repòs (idle).
+      if (_smartCenterEnabled &&
+          !_isProgrammaticMove &&
+          _isForeground &&
+          isRealSignal &&
+          recState == RecordingState.idle) {
+        final distSinceLastMove = _lastCameraCenter == null
+            ? 999.0
+            : Geolocator.distanceBetween(
+                _lastCameraCenter!.latitude,
+                _lastCameraCenter!.longitude,
+                next.position.latitude,
+                next.position.longitude,
+              );
+        if (distSinceLastMove > 3.0) {
+          _animateCameraProgrammatically(
+            CameraUpdate.newLatLng(next.position),
+            targetCenter: next.position,
+          );
+        }
       }
     });
 
@@ -222,7 +340,7 @@ class _MapRecordingScreenState extends ConsumerState<MapRecordingScreen>
       if (!_styleReady || _mapAnimator == null) return;
       _mapAnimator!.updateFromTrack(
         next,
-        _userMovedMap,
+        !_smartCenterEnabled,
         isForeground: _isForeground,
       );
     });
@@ -233,10 +351,17 @@ class _MapRecordingScreenState extends ConsumerState<MapRecordingScreen>
       setImportedTrackGeometry(_mapController!, coords);
       if (coords.isNotEmpty) {
         final start = LatLng(coords.first[1], coords.first[0]);
-        setState(() => _userMovedMap = true);
-        _mapController!.animateCamera(
+        setState(() => _smartCenterEnabled = false);
+        _animateCameraProgrammatically(
           CameraUpdate.newLatLngZoom(start, 13.5),
+          targetCenter: start,
         );
+      }
+    });
+
+    ref.listen<int>(recordSubmenuTriggerProvider, (prev, next) {
+      if (prev != null && next > prev) {
+        _revealRecordingSubmenu();
       }
     });
 
@@ -254,57 +379,111 @@ class _MapRecordingScreenState extends ConsumerState<MapRecordingScreen>
     final isSessionActive = isRecording || isPaused;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.appTitle),
-        actions: [
-          if (isSessionActive)
-            Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.md),
-              child: Chip(
-                visualDensity: VisualDensity.compact,
-                backgroundColor: isRecording
-                    ? AppColors.recordingActive
-                    : AppColors.recordingPaused,
-                side: BorderSide.none,
-                avatar: Icon(
-                  isRecording ? Icons.fiber_manual_record : Icons.pause,
-                  size: 14,
-                  color: Colors.white,
-                ),
-                label: Text(
-                  isRecording
-                      ? l10n.recordingActiveLabel
-                      : l10n.recordingPausedLabel,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 12,
-                  ),
-                ),
+      appBar: isFullScreen
+          ? null
+          : AppBar(
+              title: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.appTitle),
+                  if (activeOuting != null)
+                    Text(
+                      activeOuting.titolEfectiu,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w400,
+                        color: Colors.white70,
+                      ),
+                    ),
+                ],
               ),
+              actions: [
+                if (syncState.pendingCount > 0 || syncState.isSyncing)
+                  Padding(
+                    padding: const EdgeInsets.only(right: AppSpacing.xs),
+                    child: IconButton(
+                      tooltip: syncState.isSyncing
+                          ? l10n.syncingLabel
+                          : l10n.pendingSyncLabel(syncState.pendingCount),
+                      onPressed: syncState.isSyncing
+                          ? null
+                          : () =>
+                              ref.read(trackSyncProvider.notifier).syncNow(),
+                      icon: Badge(
+                        isLabelVisible: syncState.pendingCount > 0,
+                        label: Text('${syncState.pendingCount}'),
+                        child: Icon(
+                          syncState.isSyncing
+                              ? Icons.cloud_sync_rounded
+                              : Icons.cloud_upload_outlined,
+                        ),
+                      ),
+                    ),
+                  ),
+                if (isSessionActive)
+                  Padding(
+                    padding: const EdgeInsets.only(right: AppSpacing.md),
+                    child: Chip(
+                      visualDensity: VisualDensity.compact,
+                      backgroundColor: isRecording
+                          ? AppColors.recordingActive
+                          : AppColors.recordingPaused,
+                      side: BorderSide.none,
+                      avatar: Icon(
+                        isRecording ? Icons.fiber_manual_record : Icons.pause,
+                        size: 14,
+                        color: Colors.white,
+                      ),
+                      label: Text(
+                        isRecording
+                            ? l10n.recordingActiveLabel
+                            : l10n.recordingPausedLabel,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
-        ],
-      ),
       body: Stack(
         children: [
           // Mapa MapLibre a pantalla completa
           Positioned.fill(
             child: Listener(
-              onPointerMove: (_) {
-                if (!_userMovedMap) {
-                  setState(() => _userMovedMap = true);
+              behavior: HitTestBehavior.translucent,
+              onPointerDown: (_) {
+                if (_isProgrammaticMove || isFullScreen) return;
+                if (_smartCenterEnabled) {
+                  setState(() => _smartCenterEnabled = false);
                 }
               },
               child: MapLibreMap(
                 styleString: 'assets/osm_style.json',
+                trackCameraPosition: true,
                 initialCameraPosition: CameraPosition(
                   target: position?.position ?? _defaultCenter,
                   zoom: position != null ? _trackingZoom : _defaultZoom,
                 ),
                 myLocationEnabled: false,
-                compassEnabled: true,
+                compassEnabled: !isFullScreen,
                 rotateGesturesEnabled: true,
                 tiltGesturesEnabled: false,
+                onMapLongClick: (_, _) {
+                  _hideRecordingSubmenu();
+                  ref.read(mapFullScreenProvider.notifier).setFullScreen(true);
+                },
+                onMapClick: (_, _) {
+                  if (ref.read(mapFullScreenProvider)) {
+                    ref
+                        .read(mapFullScreenProvider.notifier)
+                        .setFullScreen(false);
+                  }
+                },
                 onMapCreated: (controller) {
                   _mapController = controller;
                 },
@@ -314,7 +493,7 @@ class _MapRecordingScreenState extends ConsumerState<MapRecordingScreen>
           ),
 
           // targeta superior de mètriques mentre es grava
-          if (isSessionActive)
+          if (!isFullScreen && isSessionActive)
             Positioned(
               top: AppSpacing.md,
               left: AppSpacing.md,
@@ -346,7 +525,7 @@ class _MapRecordingScreenState extends ConsumerState<MapRecordingScreen>
                 ),
               ),
             )
-          else if (position == null)
+          else if (!isFullScreen && position == null)
             Positioned(
               top: AppSpacing.md,
               left: AppSpacing.md,
@@ -382,76 +561,85 @@ class _MapRecordingScreenState extends ConsumerState<MapRecordingScreen>
               ),
             ),
 
-          // Botó flotant per centrar el mapa a la posició GPS
-          Positioned(
-            right: AppSpacing.md,
-            bottom: 84,
-            child: FloatingActionButton.small(
-              heroTag: 'center_location_fab',
-              tooltip: l10n.centerOnLocationTooltip,
-              onPressed: _centerOnUser,
-              child: Icon(
-                _userMovedMap
-                    ? Icons.location_searching_rounded
-                    : Icons.my_location_rounded,
+          // Botó SmartCenter: només visible quan l'usuari ha mogut el mapa (pan/zoom)
+          if (!isFullScreen && !_smartCenterEnabled)
+            AnimatedPositioned(
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeOut,
+              right: AppSpacing.md,
+              bottom: _showRecordingSubmenu ? 84 : AppSpacing.md,
+              child: FloatingActionButton.small(
+                heroTag: 'smart_center_fab',
+                tooltip: l10n.centerOnLocationTooltip,
+                onPressed: _enableSmartCenter,
+                child: const Icon(Icons.gps_fixed_rounded),
               ),
             ),
-          ),
 
-          // Controls inferiors de gravació sobre el mapa
-          Positioned(
+          // Submenú de gravació: apareix en prémer "Gravar" i fa fade out automàtic
+          if (!isFullScreen)
+            Positioned(
             left: AppSpacing.md,
             right: AppSpacing.md,
             bottom: AppSpacing.md,
-            child: isSessionActive
-                ? Row(
-                    children: [
-                      Expanded(
-                        child: FilledButton.icon(
-                          onPressed: () {
-                            if (isRecording) {
-                              ref
-                                  .read(trackRecordingProvider.notifier)
-                                  .pauseRecording();
-                            } else {
-                              ref
-                                  .read(trackRecordingProvider.notifier)
-                                  .resumeRecording();
-                            }
-                          },
-                          style: FilledButton.styleFrom(
-                            backgroundColor: isRecording
-                                ? AppColors.recordingPaused
-                                : theme.colorScheme.primary,
+            child: AnimatedOpacity(
+              opacity: _showRecordingSubmenu ? 1.0 : 0.0,
+              duration: const Duration(milliseconds: 350),
+              curve: Curves.easeOut,
+              child: IgnorePointer(
+                ignoring: !_showRecordingSubmenu,
+                child: isSessionActive
+                    ? Row(
+                        children: [
+                          Expanded(
+                            child: FilledButton.icon(
+                              onPressed: () {
+                                _revealRecordingSubmenu();
+                                if (isRecording) {
+                                  ref
+                                      .read(trackRecordingProvider.notifier)
+                                      .pauseRecording();
+                                } else {
+                                  ref
+                                      .read(trackRecordingProvider.notifier)
+                                      .resumeRecording();
+                                }
+                              },
+                              style: FilledButton.styleFrom(
+                                backgroundColor: isRecording
+                                    ? AppColors.recordingPaused
+                                    : theme.colorScheme.primary,
+                              ),
+                              icon: Icon(
+                                isRecording
+                                    ? Icons.pause_rounded
+                                    : Icons.play_arrow_rounded,
+                              ),
+                              label: Text(
+                                isRecording
+                                    ? l10n.pauseRecording
+                                    : l10n.resumeRecording,
+                              ),
+                            ),
                           ),
-                          icon: Icon(
-                            isRecording
-                                ? Icons.pause_rounded
-                                : Icons.play_arrow_rounded,
+                          const SizedBox(width: AppSpacing.sm),
+                          FilledButton.icon(
+                            onPressed: _handleStopRecording,
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppColors.recordingActive,
+                            ),
+                            icon: const Icon(Icons.stop_rounded),
+                            label: Text(l10n.stopRecording),
                           ),
-                          label: Text(
-                            isRecording
-                                ? l10n.pauseRecording
-                                : l10n.resumeRecording,
-                          ),
-                        ),
+                        ],
+                      )
+                    : FilledButton.icon(
+                        onPressed: _handleStartRecording,
+                        icon: const Icon(Icons.fiber_manual_record_rounded),
+                        label: Text(l10n.startRecording),
                       ),
-                      const SizedBox(width: AppSpacing.sm),
-                      FilledButton.icon(
-                        onPressed: _handleStopRecording,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.recordingActive,
-                        ),
-                        icon: const Icon(Icons.stop_rounded),
-                        label: Text(l10n.stopRecording),
-                      ),
-                    ],
-                  )
-                : FilledButton.icon(
-                    onPressed: _handleStartRecording,
-                    icon: const Icon(Icons.fiber_manual_record_rounded),
-                    label: Text(l10n.startRecording),
-                  ),
+              ),
+            ),
           ),
         ],
       ),
