@@ -112,5 +112,22 @@
   "removePhotoAction": "Eliminar foto",
   "cropPhotoTitle": "Recortar foto",
   "avatarUpdated": "Foto de perfil actualizada",
-  "avatarRemoved": "Foto de perfil eliminada"
+  "avatarRemoved": "Foto de perfil eliminada",
+  "exploreTabUpcoming": "Próximas",
+  "exploreTabMyGroups": "Mis grupos",
+  "exploreTabHistory": "Historial",
+  "elevationAction": "Elevación",
+  "viewOnMapAction": "Ver en el mapa",
+  "searchOutingsHint": "Buscar salidas...",
+  "searchTooltip": "Buscar",
+  "filterTooltip": "Filtrar",
+  "filterTitle": "Filtrar salidas",
+  "filterDifficultyLabel": "Dificultad",
+  "filterGroupLabel": "Grupo",
+  "filterAllOption": "Todas",
+  "filterClearAction": "Limpiar",
+  "filterApplyAction": "Aplicar",
+  "outingsNoResultsTitle": "Ninguna salida encontrada",
+  "outingsNoResultsSubtitle": "Prueba a cambiar los filtros o la búsqueda.",
+  "outingsHistoryEmptySubtitle": "Aquí aparecerán las salidas finalizadas o canceladas."
 }

@@ -367,4 +367,57 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get avatarRemoved => 'Foto de perfil eliminada';
+
+  @override
+  String get exploreTabUpcoming => 'Próximas';
+
+  @override
+  String get exploreTabMyGroups => 'Mis grupos';
+
+  @override
+  String get exploreTabHistory => 'Historial';
+
+  @override
+  String get elevationAction => 'Elevación';
+
+  @override
+  String get viewOnMapAction => 'Ver en el mapa';
+
+  @override
+  String get searchOutingsHint => 'Buscar salidas...';
+
+  @override
+  String get searchTooltip => 'Buscar';
+
+  @override
+  String get filterTooltip => 'Filtrar';
+
+  @override
+  String get filterTitle => 'Filtrar salidas';
+
+  @override
+  String get filterDifficultyLabel => 'Dificultad';
+
+  @override
+  String get filterGroupLabel => 'Grupo';
+
+  @override
+  String get filterAllOption => 'Todas';
+
+  @override
+  String get filterClearAction => 'Limpiar';
+
+  @override
+  String get filterApplyAction => 'Aplicar';
+
+  @override
+  String get outingsNoResultsTitle => 'Ninguna salida encontrada';
+
+  @override
+  String get outingsNoResultsSubtitle =>
+      'Prueba a cambiar los filtros o la búsqueda.';
+
+  @override
+  String get outingsHistoryEmptySubtitle =>
+      'Aquí aparecerán las salidas finalizadas o canceladas.';
 }

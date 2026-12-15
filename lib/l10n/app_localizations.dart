@@ -775,6 +775,108 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'Foto de perfil eliminada'**
   String get avatarRemoved;
+
+  /// No description provided for @exploreTabUpcoming.
+  ///
+  /// In ca, this message translates to:
+  /// **'Pròximes'**
+  String get exploreTabUpcoming;
+
+  /// No description provided for @exploreTabMyGroups.
+  ///
+  /// In ca, this message translates to:
+  /// **'Les meves colles'**
+  String get exploreTabMyGroups;
+
+  /// No description provided for @exploreTabHistory.
+  ///
+  /// In ca, this message translates to:
+  /// **'Historial'**
+  String get exploreTabHistory;
+
+  /// No description provided for @elevationAction.
+  ///
+  /// In ca, this message translates to:
+  /// **'Elevació'**
+  String get elevationAction;
+
+  /// No description provided for @viewOnMapAction.
+  ///
+  /// In ca, this message translates to:
+  /// **'Veure al mapa'**
+  String get viewOnMapAction;
+
+  /// No description provided for @searchOutingsHint.
+  ///
+  /// In ca, this message translates to:
+  /// **'Cercar sortides...'**
+  String get searchOutingsHint;
+
+  /// No description provided for @searchTooltip.
+  ///
+  /// In ca, this message translates to:
+  /// **'Cercar'**
+  String get searchTooltip;
+
+  /// No description provided for @filterTooltip.
+  ///
+  /// In ca, this message translates to:
+  /// **'Filtrar'**
+  String get filterTooltip;
+
+  /// No description provided for @filterTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Filtrar sortides'**
+  String get filterTitle;
+
+  /// No description provided for @filterDifficultyLabel.
+  ///
+  /// In ca, this message translates to:
+  /// **'Dificultat'**
+  String get filterDifficultyLabel;
+
+  /// No description provided for @filterGroupLabel.
+  ///
+  /// In ca, this message translates to:
+  /// **'Colla'**
+  String get filterGroupLabel;
+
+  /// No description provided for @filterAllOption.
+  ///
+  /// In ca, this message translates to:
+  /// **'Totes'**
+  String get filterAllOption;
+
+  /// No description provided for @filterClearAction.
+  ///
+  /// In ca, this message translates to:
+  /// **'Netejar'**
+  String get filterClearAction;
+
+  /// No description provided for @filterApplyAction.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aplicar'**
+  String get filterApplyAction;
+
+  /// No description provided for @outingsNoResultsTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Cap sortida trobada'**
+  String get outingsNoResultsTitle;
+
+  /// No description provided for @outingsNoResultsSubtitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Prova de canviar els filtres o la cerca.'**
+  String get outingsNoResultsSubtitle;
+
+  /// No description provided for @outingsHistoryEmptySubtitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquí apareixeran les sortides finalitzades o cancel·lades.'**
+  String get outingsHistoryEmptySubtitle;
 }
 
 class _AppLocalizationsDelegate
