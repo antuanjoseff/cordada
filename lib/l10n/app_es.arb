@@ -140,5 +140,22 @@
   "shareLocationConfigTitle": "Compartir ubicación",
   "shareWithAllClub": "Compartir con todo el grupo excursionista",
   "selectedMembersCount": "{count} compañeros seleccionados",
-  "acceptAction": "Aceptar"
+  "acceptAction": "Aceptar",
+  "exploreTabUpcoming": "Próximas",
+  "exploreTabMyGroups": "Mis grupos",
+  "exploreTabHistory": "Historial",
+  "elevationAction": "Elevación",
+  "viewOnMapAction": "Ver en el mapa",
+  "searchOutingsHint": "Buscar salidas...",
+  "searchTooltip": "Buscar",
+  "filterTooltip": "Filtrar",
+  "filterTitle": "Filtrar salidas",
+  "filterDifficultyLabel": "Dificultad",
+  "filterGroupLabel": "Grupo",
+  "filterAllOption": "Todas",
+  "filterClearAction": "Limpiar",
+  "filterApplyAction": "Aplicar",
+  "outingsNoResultsTitle": "Ninguna salida encontrada",
+  "outingsNoResultsSubtitle": "Prueba a cambiar los filtros o la búsqueda.",
+  "outingsHistoryEmptySubtitle": "Aquí aparecerán las salidas finalizadas o canceladas."
 }

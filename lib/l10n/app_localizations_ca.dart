@@ -461,4 +461,57 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get acceptAction => 'Acceptar';
+
+  @override
+  String get exploreTabUpcoming => 'Pròximes';
+
+  @override
+  String get exploreTabMyGroups => 'Les meves colles';
+
+  @override
+  String get exploreTabHistory => 'Historial';
+
+  @override
+  String get elevationAction => 'Elevació';
+
+  @override
+  String get viewOnMapAction => 'Veure al mapa';
+
+  @override
+  String get searchOutingsHint => 'Cercar sortides...';
+
+  @override
+  String get searchTooltip => 'Cercar';
+
+  @override
+  String get filterTooltip => 'Filtrar';
+
+  @override
+  String get filterTitle => 'Filtrar sortides';
+
+  @override
+  String get filterDifficultyLabel => 'Dificultat';
+
+  @override
+  String get filterGroupLabel => 'Colla';
+
+  @override
+  String get filterAllOption => 'Totes';
+
+  @override
+  String get filterClearAction => 'Netejar';
+
+  @override
+  String get filterApplyAction => 'Aplicar';
+
+  @override
+  String get outingsNoResultsTitle => 'Cap sortida trobada';
+
+  @override
+  String get outingsNoResultsSubtitle =>
+      'Prova de canviar els filtres o la cerca.';
+
+  @override
+  String get outingsHistoryEmptySubtitle =>
+      'Aquí apareixeran les sortides finalitzades o cancel·lades.';
 }

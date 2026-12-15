@@ -178,5 +178,22 @@
       }
     }
   },
-  "acceptAction": "Acceptar"
+  "acceptAction": "Acceptar",
+  "exploreTabUpcoming": "Pròximes",
+  "exploreTabMyGroups": "Les meves colles",
+  "exploreTabHistory": "Historial",
+  "elevationAction": "Elevació",
+  "viewOnMapAction": "Veure al mapa",
+  "searchOutingsHint": "Cercar sortides...",
+  "searchTooltip": "Cercar",
+  "filterTooltip": "Filtrar",
+  "filterTitle": "Filtrar sortides",
+  "filterDifficultyLabel": "Dificultat",
+  "filterGroupLabel": "Colla",
+  "filterAllOption": "Totes",
+  "filterClearAction": "Netejar",
+  "filterApplyAction": "Aplicar",
+  "outingsNoResultsTitle": "Cap sortida trobada",
+  "outingsNoResultsSubtitle": "Prova de canviar els filtres o la cerca.",
+  "outingsHistoryEmptySubtitle": "Aquí apareixeran les sortides finalitzades o cancel·lades."
 }
