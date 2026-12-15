@@ -366,4 +366,99 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get avatarRemoved => 'Foto de perfil eliminada';
+
+  @override
+  String get elevationButton => 'Elevació';
+
+  @override
+  String get privacySectionTitle => 'Privacitat i ubicació';
+
+  @override
+  String get privacyDefaultLabel => 'Qui pot veure la meva posició per defecte';
+
+  @override
+  String get privacyNone => 'Ningú';
+
+  @override
+  String get privacyClub => 'El meu centre excursionista';
+
+  @override
+  String get privacyEveryone => 'Tots els usuaris';
+
+  @override
+  String get sessionScopeTitle => 'Visibilitat en aquesta sessió';
+
+  @override
+  String get sessionScopeSubtitle =>
+      'Tria qui pot veure la teva posició mentre graves ara.';
+
+  @override
+  String get sessionScopeOuting => 'Grup de la sortida';
+
+  @override
+  String get sessionScopeClub => 'El meu centre';
+
+  @override
+  String get sessionScopeAll => 'Tots';
+
+  @override
+  String get broadcastActiveTooltip =>
+      'Compartint ubicació (mantén premut per canviar l\'abast)';
+
+  @override
+  String get broadcastInactiveTooltip =>
+      'Ubicació privada (només gravació local)';
+
+  @override
+  String get peersVisibleTooltip => 'Amagar companys al mapa';
+
+  @override
+  String get peersHiddenTooltip => 'Mostrar companys al mapa';
+
+  @override
+  String get peerUpdatedJustNow => 'Actualitzat ara mateix';
+
+  @override
+  String peerUpdatedMinutesAgo(int minutes) {
+    return 'Actualitzat fa $minutes min';
+  }
+
+  @override
+  String get peerStatusRecent => 'En línia';
+
+  @override
+  String get peerStatusDelayed => 'Sincronització retardada';
+
+  @override
+  String syncModeOffline(int count) {
+    return 'En cua offline ($count)';
+  }
+
+  @override
+  String get syncModeLocalOnly => 'Només local';
+
+  @override
+  String get privacySelectedMembers => 'Usuaris individuals del meu centre';
+
+  @override
+  String get selectClubMembersHint =>
+      'Tria quins companys del teu centre poden veure la teva posició:';
+
+  @override
+  String get noClubMembersAvailable =>
+      'No hi ha altres membres actius al teu centre excursionista.';
+
+  @override
+  String get shareLocationConfigTitle => 'Compartir ubicació';
+
+  @override
+  String get shareWithAllClub => 'Compartir amb tot el grup excursionista';
+
+  @override
+  String selectedMembersCount(int count) {
+    return '$count companys seleccionats';
+  }
+
+  @override
+  String get acceptAction => 'Acceptar';
 }

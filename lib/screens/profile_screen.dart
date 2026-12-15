@@ -5,7 +5,9 @@ import 'package:image_picker/image_picker.dart';
 
 import 'package:cordada/l10n/app_localizations.dart';
 import 'package:cordada/models/auth_user.dart';
+import 'package:cordada/models/location_privacy.dart';
 import 'package:cordada/notifiers/auth_notifier.dart';
+import 'package:cordada/notifiers/peers_notifier.dart';
 import 'package:cordada/screens/auth/auth_error_helper.dart';
 import 'package:cordada/theme/app_colors.dart';
 
@@ -25,6 +27,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   final _emergencyContactController = TextEditingController();
   final _imagePicker = ImagePicker();
   String _selectedLanguage = 'ca';
+  DefaultSharePrivacy _selectedPrivacy = DefaultSharePrivacy.club;
+  Set<int> _selectedAllowedUserIds = {};
   int? _hydratedUserId;
 
   @override
@@ -46,6 +50,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     _phoneController.text = user.telefon;
     _emergencyContactController.text = user.contacteEmergencia;
     _selectedLanguage = user.idioma == 'es' ? 'es' : 'ca';
+    _selectedPrivacy = user.shareLocationPermission;
+    _selectedAllowedUserIds = user.allowedLocationUserIds.toSet();
   }
 
   Future<void> _save() async {
@@ -60,6 +66,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           telefon: _phoneController.text,
           contacteEmergencia: _emergencyContactController.text,
           idioma: _selectedLanguage,
+          shareLocationPermission: _selectedPrivacy,
+          allowedLocationUserIds:
+              _selectedPrivacy == DefaultSharePrivacy.selectedMembers
+                  ? _selectedAllowedUserIds.toList()
+                  : const [],
         );
 
     if (ok && mounted) {
@@ -162,6 +173,38 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.avatarUpdated)),
       );
+    }
+  }
+
+  String _privacySummaryLabel(AppLocalizations l10n) {
+    switch (_selectedPrivacy) {
+      case DefaultSharePrivacy.none:
+        return l10n.privacyNone;
+      case DefaultSharePrivacy.club:
+      case DefaultSharePrivacy.everyone:
+        return l10n.shareWithAllClub;
+      case DefaultSharePrivacy.selectedMembers:
+        if (_selectedAllowedUserIds.isEmpty) {
+          return l10n.privacyNone;
+        }
+        return l10n.selectedMembersCount(_selectedAllowedUserIds.length);
+    }
+  }
+
+  Future<void> _openLocationSharingPopup() async {
+    final result = await showDialog<
+        ({DefaultSharePrivacy privacy, Set<int> selectedIds})>(
+      context: context,
+      builder: (ctx) => _LocationSharingPopup(
+        initialPrivacy: _selectedPrivacy,
+        initialSelectedIds: _selectedAllowedUserIds,
+      ),
+    );
+    if (result != null && mounted) {
+      setState(() {
+        _selectedPrivacy = result.privacy;
+        _selectedAllowedUserIds = result.selectedIds;
+      });
     }
   }
 
@@ -387,31 +430,30 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         border: const OutlineInputBorder(),
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 20),
                     Text(
-                      l10n.languageLabel,
-                      style: theme.textTheme.labelLarge,
+                      l10n.privacySectionTitle,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: theme.colorScheme.primary,
+                      ),
                     ),
-                    const SizedBox(height: 8),
-                    SegmentedButton<String>(
-                      segments: [
-                        ButtonSegment(
-                          value: 'ca',
-                          label: Text(l10n.languageCatalan),
+                    const SizedBox(height: 10),
+                    Card(
+                      margin: EdgeInsets.zero,
+                      child: ListTile(
+                        enabled: !authState.isSubmitting,
+                        leading: Icon(
+                          Icons.radar_rounded,
+                          color: _selectedPrivacy == DefaultSharePrivacy.none
+                              ? theme.colorScheme.onSurfaceVariant
+                              : theme.colorScheme.primary,
                         ),
-                        ButtonSegment(
-                          value: 'es',
-                          label: Text(l10n.languageSpanish),
-                        ),
-                      ],
-                      selected: {_selectedLanguage},
-                      onSelectionChanged: authState.isSubmitting
-                          ? null
-                          : (selection) {
-                              setState(() {
-                                _selectedLanguage = selection.first;
-                              });
-                            },
+                        title: Text(l10n.shareLocationConfigTitle),
+                        subtitle: Text(_privacySummaryLabel(l10n)),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: _openLocationSharingPopup,
+                      ),
                     ),
                     const SizedBox(height: 24),
                     FilledButton.icon(
@@ -445,6 +487,184 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _LocationSharingPopup extends ConsumerStatefulWidget {
+  final DefaultSharePrivacy initialPrivacy;
+  final Set<int> initialSelectedIds;
+
+  const _LocationSharingPopup({
+    required this.initialPrivacy,
+    required this.initialSelectedIds,
+  });
+
+  @override
+  ConsumerState<_LocationSharingPopup> createState() =>
+      _LocationSharingPopupState();
+}
+
+class _LocationSharingPopupState extends ConsumerState<_LocationSharingPopup> {
+  late bool _shareWithAllClub;
+  late Set<int> _selectedIds;
+
+  @override
+  void initState() {
+    super.initState();
+    _shareWithAllClub = widget.initialPrivacy == DefaultSharePrivacy.club ||
+        widget.initialPrivacy == DefaultSharePrivacy.everyone;
+    _selectedIds = Set<int>.from(widget.initialSelectedIds);
+  }
+
+  void _onAccept() {
+    final DefaultSharePrivacy privacy;
+    if (_shareWithAllClub) {
+      privacy = DefaultSharePrivacy.club;
+    } else if (_selectedIds.isNotEmpty) {
+      privacy = DefaultSharePrivacy.selectedMembers;
+    } else {
+      privacy = DefaultSharePrivacy.none;
+    }
+    Navigator.of(context).pop((privacy: privacy, selectedIds: _selectedIds));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final membersAsync = ref.watch(clubMembersProvider);
+
+    return AlertDialog(
+      title: Row(
+        children: [
+          Icon(Icons.radar_rounded, color: theme.colorScheme.primary),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(child: Text(l10n.shareLocationConfigTitle)),
+        ],
+      ),
+      content: SizedBox(
+        width: double.maxFinite,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              value: _shareWithAllClub,
+              title: Text(
+                l10n.shareWithAllClub,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+              onChanged: (val) {
+                setState(() {
+                  _shareWithAllClub = val ?? false;
+                  if (!_shareWithAllClub) {
+                    // En desmarcar "tot el grup", deixa buit o les seleccions prèvies
+                  }
+                });
+              },
+            ),
+            const Divider(),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 280),
+              child: membersAsync.when(
+                loading: () => const Padding(
+                  padding: EdgeInsets.all(AppSpacing.md),
+                  child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                ),
+                error: (_, _) => Padding(
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  child: Text(
+                    l10n.networkError,
+                    style: TextStyle(color: theme.colorScheme.error),
+                  ),
+                ),
+                data: (members) {
+                  if (members.isEmpty) {
+                    return Padding(
+                      padding: const EdgeInsets.all(AppSpacing.sm),
+                      child: Text(
+                        l10n.noClubMembersAvailable,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    );
+                  }
+                  return ListView.builder(
+                    shrinkWrap: true,
+                    itemCount: members.length,
+                    itemBuilder: (context, index) {
+                      final m = members[index];
+                      final isChecked =
+                          _shareWithAllClub || _selectedIds.contains(m.id);
+                      return CheckboxListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        value: isChecked,
+                        onChanged: (val) {
+                          final checked = val ?? false;
+                          setState(() {
+                            if (_shareWithAllClub && !checked) {
+                              // Passa de "tot el grup" a tots excepte aquest
+                              _shareWithAllClub = false;
+                              _selectedIds = members
+                                  .where((other) => other.id != m.id)
+                                  .map((other) => other.id)
+                                  .toSet();
+                            } else if (checked) {
+                              _selectedIds.add(m.id);
+                              if (_selectedIds.length == members.length) {
+                                _shareWithAllClub = true;
+                              }
+                            } else {
+                              _selectedIds.remove(m.id);
+                            }
+                          });
+                        },
+                        secondary: CircleAvatar(
+                          radius: 16,
+                          backgroundColor: theme.colorScheme.primaryContainer,
+                          backgroundImage:
+                              m.avatarUrl != null && m.avatarUrl!.isNotEmpty
+                                  ? NetworkImage(m.avatarUrl!)
+                                  : null,
+                          child: m.avatarUrl == null || m.avatarUrl!.isEmpty
+                              ? Text(
+                                  m.initials,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: theme.colorScheme.onPrimaryContainer,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                )
+                              : null,
+                        ),
+                        title: Text(m.displayName),
+                        subtitle: m.clubs.isNotEmpty
+                            ? Text(
+                                m.clubs.join(', '),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              )
+                            : null,
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: _onAccept,
+          child: Text(l10n.acceptAction),
+        ),
+      ],
     );
   }
 }

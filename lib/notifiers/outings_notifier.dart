@@ -6,6 +6,7 @@ import 'package:cordada/models/track.dart';
 import 'package:cordada/models/user_position.dart';
 import 'package:cordada/notifiers/auth_notifier.dart';
 import 'package:cordada/notifiers/imported_track_notifier.dart';
+import 'package:cordada/notifiers/peers_notifier.dart';
 import 'package:cordada/services/outings_service.dart';
 
 final outingsServiceProvider = Provider<OutingsService>((ref) {
@@ -123,6 +124,11 @@ class OutingsNotifier extends AsyncNotifier<List<Outing>> {
 
     ref.read(importedTrackProvider.notifier).setRoute(track);
     ref.read(selectedOutingProvider.notifier).setOuting(detail);
+    ref.read(peersProvider.notifier).enablePeersForOuting(
+          outingId: detail.id,
+          clubName: detail.grup.nom,
+          routeCoords: detail.tracatCoordenades,
+        );
     ref.read(homeTabProvider.notifier).selectTab(0);
     return true;
   }

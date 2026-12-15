@@ -367,4 +367,99 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get avatarRemoved => 'Foto de perfil eliminada';
+
+  @override
+  String get elevationButton => 'Elevación';
+
+  @override
+  String get privacySectionTitle => 'Privacidad y ubicación';
+
+  @override
+  String get privacyDefaultLabel => 'Quién puede ver mi posición por defecto';
+
+  @override
+  String get privacyNone => 'Nadie';
+
+  @override
+  String get privacyClub => 'Mi centro excursionista';
+
+  @override
+  String get privacyEveryone => 'Todos los usuarios';
+
+  @override
+  String get sessionScopeTitle => 'Visibilidad en esta sesión';
+
+  @override
+  String get sessionScopeSubtitle =>
+      'Elige quién puede ver tu posición mientras grabas ahora.';
+
+  @override
+  String get sessionScopeOuting => 'Grupo de la salida';
+
+  @override
+  String get sessionScopeClub => 'Mi centro';
+
+  @override
+  String get sessionScopeAll => 'Todos';
+
+  @override
+  String get broadcastActiveTooltip =>
+      'Compartiendo ubicación (mantén pulsado para cambiar el alcance)';
+
+  @override
+  String get broadcastInactiveTooltip =>
+      'Ubicación privada (solo grabación local)';
+
+  @override
+  String get peersVisibleTooltip => 'Ocultar compañeros en el mapa';
+
+  @override
+  String get peersHiddenTooltip => 'Mostrar compañeros en el mapa';
+
+  @override
+  String get peerUpdatedJustNow => 'Actualizado ahora mismo';
+
+  @override
+  String peerUpdatedMinutesAgo(int minutes) {
+    return 'Actualizado hace $minutes min';
+  }
+
+  @override
+  String get peerStatusRecent => 'En línea';
+
+  @override
+  String get peerStatusDelayed => 'Sincronización retrasada';
+
+  @override
+  String syncModeOffline(int count) {
+    return 'En cola offline ($count)';
+  }
+
+  @override
+  String get syncModeLocalOnly => 'Solo local';
+
+  @override
+  String get privacySelectedMembers => 'Usuarios individuales de mi centro';
+
+  @override
+  String get selectClubMembersHint =>
+      'Elige qué compañeros de tu centro pueden ver tu posición:';
+
+  @override
+  String get noClubMembersAvailable =>
+      'No hay otros miembros activos en tu centro excursionista.';
+
+  @override
+  String get shareLocationConfigTitle => 'Compartir ubicación';
+
+  @override
+  String get shareWithAllClub => 'Compartir con todo el grupo excursionista';
+
+  @override
+  String selectedMembersCount(int count) {
+    return '$count compañeros seleccionados';
+  }
+
+  @override
+  String get acceptAction => 'Aceptar';
 }

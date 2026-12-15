@@ -1,3 +1,5 @@
+import 'package:cordada/models/location_privacy.dart';
+
 /// Model d'usuari autenticat retornat pel backend Django (`/api/auth/login/`, `/api/auth/me/`).
 class AuthUser {
   final int id;
@@ -9,6 +11,8 @@ class AuthUser {
   final String contacteEmergencia;
   final String idioma;
   final String? avatarUrl;
+  final DefaultSharePrivacy shareLocationPermission;
+  final List<int> allowedLocationUserIds;
 
   const AuthUser({
     required this.id,
@@ -20,6 +24,8 @@ class AuthUser {
     this.contacteEmergencia = '',
     this.idioma = 'ca',
     this.avatarUrl,
+    this.shareLocationPermission = DefaultSharePrivacy.club,
+    this.allowedLocationUserIds = const [],
   });
 
   String get displayName {
@@ -38,6 +44,15 @@ class AuthUser {
       contacteEmergencia: (json['contacte_emergencia'] as String?) ?? '',
       idioma: (json['idioma'] as String?) ?? 'ca',
       avatarUrl: json['avatar'] as String?,
+      shareLocationPermission: DefaultSharePrivacy.fromApiValue(
+        json['share_location_permission'] as String?,
+      ),
+      allowedLocationUserIds: (json['ubicacio_usuaris_permesos'] is List)
+          ? (json['ubicacio_usuaris_permesos'] as List)
+              .whereType<num>()
+              .map((n) => n.toInt())
+              .toList()
+          : const [],
     );
   }
 
@@ -49,6 +64,8 @@ class AuthUser {
       'telefon': telefon,
       'contacte_emergencia': contacteEmergencia,
       'idioma': idioma,
+      'share_location_permission': shareLocationPermission.apiValue,
+      'ubicacio_usuaris_permesos': allowedLocationUserIds,
     };
   }
 
@@ -63,6 +80,8 @@ class AuthUser {
     String? idioma,
     String? avatarUrl,
     bool clearAvatar = false,
+    DefaultSharePrivacy? shareLocationPermission,
+    List<int>? allowedLocationUserIds,
   }) {
     return AuthUser(
       id: id ?? this.id,
@@ -74,6 +93,10 @@ class AuthUser {
       contacteEmergencia: contacteEmergencia ?? this.contacteEmergencia,
       idioma: idioma ?? this.idioma,
       avatarUrl: clearAvatar ? null : (avatarUrl ?? this.avatarUrl),
+      shareLocationPermission:
+          shareLocationPermission ?? this.shareLocationPermission,
+      allowedLocationUserIds:
+          allowedLocationUserIds ?? this.allowedLocationUserIds,
     );
   }
 }

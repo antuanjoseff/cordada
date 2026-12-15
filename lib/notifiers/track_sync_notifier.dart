@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cordada/models/track.dart';
 import 'package:cordada/notifiers/auth_notifier.dart';
 import 'package:cordada/notifiers/outings_notifier.dart';
+import 'package:cordada/notifiers/peers_notifier.dart';
 import 'package:cordada/notifiers/recording_notifier.dart';
 import 'package:cordada/services/track_sync_service.dart';
 
@@ -70,6 +71,7 @@ class TrackSyncNotifier extends Notifier<TrackSyncState> {
   Future<void> _handleTrackUpdate(Track? prev, Track next) async {
     final service = ref.read(trackSyncServiceProvider);
     final activeOuting = ref.read(selectedOutingProvider);
+    final broadcastEnabled = ref.read(peersProvider).broadcastEnabled;
 
     // Transicions d'estat de gravació
     final prevState = prev?.recordingState;
@@ -80,46 +82,53 @@ class TrackSyncNotifier extends Notifier<TrackSyncState> {
       if (prevState == RecordingState.idle) {
         _lastEnqueuedPointCount = 0;
       }
-      service.startPeriodicSync(onCycleFinished: refreshPendingCount);
-      if (activeOuting != null) {
-        service.updateTrackStatus(activeOuting.id, 'en_curs');
+      if (broadcastEnabled) {
+        service.startPeriodicSync(onCycleFinished: refreshPendingCount);
+        if (activeOuting != null) {
+          service.updateTrackStatus(activeOuting.id, 'en_curs');
+        }
       }
     }
 
-    // Encolar punts nous a SQLite si hi ha una sortida activa seleccionada
-    if (activeOuting != null &&
-        nextState == RecordingState.recording &&
+    // Encolar punts nous a SQLite només si la compartició està activa i hi ha sortida
+    if (nextState == RecordingState.recording &&
         next.points.length > _lastEnqueuedPointCount) {
       final newPoints = next.points.sublist(_lastEnqueuedPointCount);
       _lastEnqueuedPointCount = next.points.length;
 
-      for (final pt in newPoints) {
-        await service.queue.enqueuePoint(
-          outingId: activeOuting.id,
-          lat: pt.position.latitude,
-          lon: pt.position.longitude,
-          ele: pt.altitude,
-          timestamp: pt.timestamp,
-        );
+      if (broadcastEnabled && activeOuting != null) {
+        for (final pt in newPoints) {
+          await service.queue.enqueuePoint(
+            outingId: activeOuting.id,
+            lat: pt.position.latitude,
+            lon: pt.position.longitude,
+            ele: pt.altitude,
+            timestamp: pt.timestamp,
+          );
+        }
+        await refreshPendingCount();
       }
-      await refreshPendingCount();
     }
 
     // En pausar: buidem cua pendent i informem l'estat al backend
     if (prevState == RecordingState.recording &&
         nextState == RecordingState.paused) {
-      await syncNow();
-      if (activeOuting != null) {
-        await service.updateTrackStatus(activeOuting.id, 'pausat');
+      if (broadcastEnabled) {
+        await syncNow();
+        if (activeOuting != null) {
+          await service.updateTrackStatus(activeOuting.id, 'pausat');
+        }
       }
     }
 
     // En aturar: aturem temporitzador, buidem cua pendent i marquem finalitzat
     if (prevState != RecordingState.idle && nextState == RecordingState.idle) {
       service.stopPeriodicSync();
-      await syncNow();
-      if (activeOuting != null) {
-        await service.updateTrackStatus(activeOuting.id, 'finalitzat');
+      if (broadcastEnabled) {
+        await syncNow();
+        if (activeOuting != null) {
+          await service.updateTrackStatus(activeOuting.id, 'finalitzat');
+        }
       }
       _lastEnqueuedPointCount = 0;
     }

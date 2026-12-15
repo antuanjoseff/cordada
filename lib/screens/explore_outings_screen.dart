@@ -232,7 +232,7 @@ class _ExploreOutingsScreenState extends ConsumerState<ExploreOutingsScreen> {
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(
                               child: Text(
@@ -242,10 +242,8 @@ class _ExploreOutingsScreenState extends ConsumerState<ExploreOutingsScreen> {
                                 ),
                               ),
                             ),
-                            IconButton(
-                              tooltip: l10n.elevationProfileTooltip,
-                              visualDensity: VisualDensity.compact,
-                              color: theme.colorScheme.primary,
+                            const SizedBox(width: AppSpacing.sm),
+                            TextButton(
                               onPressed: () {
                                 if (!outing.ruta.teTracat) {
                                   ScaffoldMessenger.of(context).showSnackBar(
@@ -263,7 +261,16 @@ class _ExploreOutingsScreenState extends ConsumerState<ExploreOutingsScreen> {
                                       .fetchOutingDetail(outing.id),
                                 );
                               },
-                              icon: const Icon(Icons.area_chart_rounded),
+                              style: TextButton.styleFrom(
+                                visualDensity: VisualDensity.compact,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                                minimumSize: Size.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              child: Text(l10n.elevationButton),
                             ),
                           ],
                         ),
@@ -293,62 +300,59 @@ class _ExploreOutingsScreenState extends ConsumerState<ExploreOutingsScreen> {
                             style: theme.textTheme.bodyMedium,
                           ),
                         ],
-                        const SizedBox(height: AppSpacing.sm),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
+                        const SizedBox(height: AppSpacing.sm + 2),
+                        Wrap(
+                          spacing: AppSpacing.sm,
+                          runSpacing: AppSpacing.xs,
                           children: [
-                            Expanded(
-                              child: Wrap(
-                                spacing: AppSpacing.sm,
-                                runSpacing: AppSpacing.xs,
-                                children: [
-                                  if (outing.ruta.distanciaM != null)
-                                    _StatChip(
-                                      icon: Icons.straighten_rounded,
-                                      label: _formatDistanceKm(
-                                        outing.ruta.distanciaM!,
-                                      ),
-                                    ),
-                                  if (outing.ruta.desnivellPositiuM != null)
-                                    _StatChip(
-                                      icon: Icons.trending_up_rounded,
-                                      label:
-                                          '+${outing.ruta.desnivellPositiuM} m',
-                                    ),
-                                  _StatChip(
-                                    icon: Icons.terrain_rounded,
-                                    label: _difficultyLabel(
-                                      l10n,
-                                      outing.ruta.dificultat,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: AppSpacing.xs),
-                            TextButton.icon(
-                              onPressed: isLoadingThis
-                                  ? null
-                                  : () => _onLoadOnMap(outing),
-                              style: TextButton.styleFrom(
-                                visualDensity: VisualDensity.compact,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 6,
+                            if (outing.ruta.distanciaM != null)
+                              _StatChip(
+                                icon: Icons.straighten_rounded,
+                                label: _formatDistanceKm(
+                                  outing.ruta.distanciaM!,
                                 ),
                               ),
-                              icon: isLoadingThis
-                                  ? const SizedBox(
-                                      width: 15,
-                                      height: 15,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : const Icon(Icons.map_outlined, size: 18),
-                              label: Text(l10n.loadRouteOnMap),
+                            if (outing.ruta.desnivellPositiuM != null)
+                              _StatChip(
+                                icon: Icons.trending_up_rounded,
+                                label: '+${outing.ruta.desnivellPositiuM} m',
+                              ),
+                            _StatChip(
+                              icon: Icons.terrain_rounded,
+                              label: _difficultyLabel(
+                                l10n,
+                                outing.ruta.dificultat,
+                              ),
                             ),
                           ],
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton.icon(
+                            onPressed: isLoadingThis
+                                ? null
+                                : () => _onLoadOnMap(outing),
+                            style: TextButton.styleFrom(
+                              visualDensity: VisualDensity.compact,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            icon: isLoadingThis
+                                ? const SizedBox(
+                                    width: 15,
+                                    height: 15,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(Icons.map_outlined, size: 17),
+                            label: Text(l10n.loadRouteOnMap),
+                          ),
                         ),
                       ],
                     ),

@@ -775,6 +775,174 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'Foto de perfil eliminada'**
   String get avatarRemoved;
+
+  /// No description provided for @elevationButton.
+  ///
+  /// In ca, this message translates to:
+  /// **'Elevació'**
+  String get elevationButton;
+
+  /// No description provided for @privacySectionTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Privacitat i ubicació'**
+  String get privacySectionTitle;
+
+  /// No description provided for @privacyDefaultLabel.
+  ///
+  /// In ca, this message translates to:
+  /// **'Qui pot veure la meva posició per defecte'**
+  String get privacyDefaultLabel;
+
+  /// No description provided for @privacyNone.
+  ///
+  /// In ca, this message translates to:
+  /// **'Ningú'**
+  String get privacyNone;
+
+  /// No description provided for @privacyClub.
+  ///
+  /// In ca, this message translates to:
+  /// **'El meu centre excursionista'**
+  String get privacyClub;
+
+  /// No description provided for @privacyEveryone.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tots els usuaris'**
+  String get privacyEveryone;
+
+  /// No description provided for @sessionScopeTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Visibilitat en aquesta sessió'**
+  String get sessionScopeTitle;
+
+  /// No description provided for @sessionScopeSubtitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tria qui pot veure la teva posició mentre graves ara.'**
+  String get sessionScopeSubtitle;
+
+  /// No description provided for @sessionScopeOuting.
+  ///
+  /// In ca, this message translates to:
+  /// **'Grup de la sortida'**
+  String get sessionScopeOuting;
+
+  /// No description provided for @sessionScopeClub.
+  ///
+  /// In ca, this message translates to:
+  /// **'El meu centre'**
+  String get sessionScopeClub;
+
+  /// No description provided for @sessionScopeAll.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tots'**
+  String get sessionScopeAll;
+
+  /// No description provided for @broadcastActiveTooltip.
+  ///
+  /// In ca, this message translates to:
+  /// **'Compartint ubicació (mantén premut per canviar l\'abast)'**
+  String get broadcastActiveTooltip;
+
+  /// No description provided for @broadcastInactiveTooltip.
+  ///
+  /// In ca, this message translates to:
+  /// **'Ubicació privada (només gravació local)'**
+  String get broadcastInactiveTooltip;
+
+  /// No description provided for @peersVisibleTooltip.
+  ///
+  /// In ca, this message translates to:
+  /// **'Amagar companys al mapa'**
+  String get peersVisibleTooltip;
+
+  /// No description provided for @peersHiddenTooltip.
+  ///
+  /// In ca, this message translates to:
+  /// **'Mostrar companys al mapa'**
+  String get peersHiddenTooltip;
+
+  /// No description provided for @peerUpdatedJustNow.
+  ///
+  /// In ca, this message translates to:
+  /// **'Actualitzat ara mateix'**
+  String get peerUpdatedJustNow;
+
+  /// No description provided for @peerUpdatedMinutesAgo.
+  ///
+  /// In ca, this message translates to:
+  /// **'Actualitzat fa {minutes} min'**
+  String peerUpdatedMinutesAgo(int minutes);
+
+  /// No description provided for @peerStatusRecent.
+  ///
+  /// In ca, this message translates to:
+  /// **'En línia'**
+  String get peerStatusRecent;
+
+  /// No description provided for @peerStatusDelayed.
+  ///
+  /// In ca, this message translates to:
+  /// **'Sincronització retardada'**
+  String get peerStatusDelayed;
+
+  /// No description provided for @syncModeOffline.
+  ///
+  /// In ca, this message translates to:
+  /// **'En cua offline ({count})'**
+  String syncModeOffline(int count);
+
+  /// No description provided for @syncModeLocalOnly.
+  ///
+  /// In ca, this message translates to:
+  /// **'Només local'**
+  String get syncModeLocalOnly;
+
+  /// No description provided for @privacySelectedMembers.
+  ///
+  /// In ca, this message translates to:
+  /// **'Usuaris individuals del meu centre'**
+  String get privacySelectedMembers;
+
+  /// No description provided for @selectClubMembersHint.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tria quins companys del teu centre poden veure la teva posició:'**
+  String get selectClubMembersHint;
+
+  /// No description provided for @noClubMembersAvailable.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hi ha altres membres actius al teu centre excursionista.'**
+  String get noClubMembersAvailable;
+
+  /// No description provided for @shareLocationConfigTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Compartir ubicació'**
+  String get shareLocationConfigTitle;
+
+  /// No description provided for @shareWithAllClub.
+  ///
+  /// In ca, this message translates to:
+  /// **'Compartir amb tot el grup excursionista'**
+  String get shareWithAllClub;
+
+  /// No description provided for @selectedMembersCount.
+  ///
+  /// In ca, this message translates to:
+  /// **'{count} companys seleccionats'**
+  String selectedMembersCount(int count);
+
+  /// No description provided for @acceptAction.
+  ///
+  /// In ca, this message translates to:
+  /// **'Acceptar'**
+  String get acceptAction;
 }
 
 class _AppLocalizationsDelegate

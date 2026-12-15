@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show Point;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,12 +8,14 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 
 import 'package:cordada/l10n/app_localizations.dart';
 import 'package:cordada/models/gps_permission.dart';
+import 'package:cordada/models/location_privacy.dart';
 import 'package:cordada/models/track.dart';
 import 'package:cordada/models/user_position.dart';
 import 'package:cordada/notifiers/helpers/thresholds.dart';
 import 'package:cordada/notifiers/imported_track_notifier.dart';
 import 'package:cordada/notifiers/location_notifier.dart';
 import 'package:cordada/notifiers/outings_notifier.dart';
+import 'package:cordada/notifiers/peers_notifier.dart';
 import 'package:cordada/notifiers/permissions_notifier.dart';
 import 'package:cordada/notifiers/recording_notifier.dart';
 import 'package:cordada/notifiers/track_sync_notifier.dart';
@@ -180,6 +183,14 @@ class _MapRecordingScreenState extends ConsumerState<MapRecordingScreen>
         isForeground: _isForeground,
       );
     }
+
+    final peersState = ref.read(peersProvider);
+    await syncPeerAvatarMarkers(
+      controller,
+      peersState.peers,
+      visible: peersState.showPeersOnMap,
+      isCurrent: () => mounted,
+    );
   }
 
   Future<void> _enableSmartCenter() async {
@@ -270,6 +281,52 @@ class _MapRecordingScreenState extends ConsumerState<MapRecordingScreen>
     }
   }
 
+  Future<void> _handleMapClick(Point<double> point) async {
+    if (ref.read(mapFullScreenProvider)) {
+      ref.read(mapFullScreenProvider.notifier).setFullScreen(false);
+      return;
+    }
+
+    final controller = _mapController;
+    final peersState = ref.read(peersProvider);
+    if (controller == null || !_styleReady || !peersState.showPeersOnMap) {
+      if (peersState.selectedPeer != null) {
+        ref.read(peersProvider.notifier).selectPeer(null);
+      }
+      return;
+    }
+
+    try {
+      final features = await controller.queryRenderedFeatures(
+        point,
+        const ['members_positions_layer'],
+        null,
+      );
+      if (features.isNotEmpty) {
+        final first = features.first;
+        if (first is Map) {
+          final props = first['properties'];
+          if (props is Map && props['user_id'] != null) {
+            final rawId = props['user_id'];
+            final userId = rawId is num
+                ? rawId.toInt()
+                : int.tryParse(rawId.toString());
+            if (userId != null) {
+              ref.read(peersProvider.notifier).selectPeerByUserId(userId);
+              return;
+            }
+          }
+        }
+      }
+    } catch (_) {
+      // Ignora errors puntuals de hit-test natiu
+    }
+
+    if (peersState.selectedPeer != null) {
+      ref.read(peersProvider.notifier).selectPeer(null);
+    }
+  }
+
   String _formatDistance(double meters) {
     if (meters >= 1000) {
       return '${(meters / 1000).toStringAsFixed(2)} km';
@@ -292,6 +349,7 @@ class _MapRecordingScreenState extends ConsumerState<MapRecordingScreen>
     final position = ref.watch(locationProvider);
     final activeOuting = ref.watch(selectedOutingProvider);
     final syncState = ref.watch(trackSyncProvider);
+    final peersState = ref.watch(peersProvider);
     final isFullScreen = ref.watch(mapFullScreenProvider);
 
     ref.listen<UserPosition?>(locationProvider, (prev, next) {
@@ -359,6 +417,19 @@ class _MapRecordingScreenState extends ConsumerState<MapRecordingScreen>
       }
     });
 
+    ref.listen<PeersState>(peersProvider, (prev, next) {
+      if (!_styleReady || _mapController == null) return;
+      if (prev?.showPeersOnMap != next.showPeersOnMap ||
+          prev?.peers != next.peers) {
+        syncPeerAvatarMarkers(
+          _mapController!,
+          next.peers,
+          visible: next.showPeersOnMap,
+          isCurrent: () => mounted,
+        );
+      }
+    });
+
     ref.listen<int>(recordSubmenuTriggerProvider, (prev, next) {
       if (prev != null && next > prev) {
         _revealRecordingSubmenu();
@@ -400,27 +471,14 @@ class _MapRecordingScreenState extends ConsumerState<MapRecordingScreen>
                 ],
               ),
               actions: [
-                if (syncState.pendingCount > 0 || syncState.isSyncing)
-                  Padding(
-                    padding: const EdgeInsets.only(right: AppSpacing.xs),
-                    child: IconButton(
-                      tooltip: syncState.isSyncing
-                          ? l10n.syncingLabel
-                          : l10n.pendingSyncLabel(syncState.pendingCount),
-                      onPressed: syncState.isSyncing
-                          ? null
-                          : () =>
-                              ref.read(trackSyncProvider.notifier).syncNow(),
-                      icon: Badge(
-                        isLabelVisible: syncState.pendingCount > 0,
-                        label: Text('${syncState.pendingCount}'),
-                        child: Icon(
-                          syncState.isSyncing
-                              ? Icons.cloud_sync_rounded
-                              : Icons.cloud_upload_outlined,
-                        ),
-                      ),
-                    ),
+                if (isSessionActive ||
+                    syncState.pendingCount > 0 ||
+                    syncState.isSyncing)
+                  _SyncStatusBadge(
+                    syncState: syncState,
+                    broadcastEnabled: peersState.broadcastEnabled,
+                    onTapSync: () =>
+                        ref.read(trackSyncProvider.notifier).syncNow(),
                   ),
                 if (isSessionActive)
                   Padding(
@@ -477,13 +535,7 @@ class _MapRecordingScreenState extends ConsumerState<MapRecordingScreen>
                   _hideRecordingSubmenu();
                   ref.read(mapFullScreenProvider.notifier).setFullScreen(true);
                 },
-                onMapClick: (_, _) {
-                  if (ref.read(mapFullScreenProvider)) {
-                    ref
-                        .read(mapFullScreenProvider.notifier)
-                        .setFullScreen(false);
-                  }
-                },
+                onMapClick: (point, _) => _handleMapClick(point),
                 onMapCreated: (controller) {
                   _mapController = controller;
                 },
@@ -561,18 +613,91 @@ class _MapRecordingScreenState extends ConsumerState<MapRecordingScreen>
               ),
             ),
 
-          // Botó SmartCenter: només visible quan l'usuari ha mogut el mapa (pan/zoom)
-          if (!isFullScreen && !_smartCenterEnabled)
+          // Targeta informativa del company seleccionat al mapa
+          if (!isFullScreen && peersState.selectedPeer != null)
+            Positioned(
+              left: AppSpacing.md,
+              right: 76,
+              bottom: _showRecordingSubmenu ? 84 : AppSpacing.md,
+              child: _PeerInfoCard(
+                peer: peersState.selectedPeer!,
+                onClose: () =>
+                    ref.read(peersProvider.notifier).selectPeer(null),
+              ),
+            ),
+
+          // Columna dreta de controls ràpids:
+          // 1) Mostrar/amagar companys (Peers)
+          // 2) Compartir ubicació (Broadcast + long-press / chip d'abast)
+          // 3) SmartCenter (només quan l'usuari ha mogut el mapa)
+          if (!isFullScreen)
             AnimatedPositioned(
               duration: const Duration(milliseconds: 250),
               curve: Curves.easeOut,
               right: AppSpacing.md,
               bottom: _showRecordingSubmenu ? 84 : AppSpacing.md,
-              child: FloatingActionButton.small(
-                heroTag: 'smart_center_fab',
-                tooltip: l10n.centerOnLocationTooltip,
-                onPressed: _enableSmartCenter,
-                child: const Icon(Icons.gps_fixed_rounded),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  // FAB 1: Mostrar / amagar companys al mapa
+                  FloatingActionButton.small(
+                    heroTag: 'toggle_peers_fab',
+                    shape: const CircleBorder(),
+                    tooltip: peersState.showPeersOnMap
+                        ? l10n.peersVisibleTooltip
+                        : l10n.peersHiddenTooltip,
+                    backgroundColor: peersState.showPeersOnMap
+                        ? theme.colorScheme.primary
+                        : theme.colorScheme.surface,
+                    foregroundColor: peersState.showPeersOnMap
+                        ? Colors.white
+                        : theme.colorScheme.onSurfaceVariant,
+                    onPressed: () =>
+                        ref.read(peersProvider.notifier).toggleShowPeers(),
+                    child: peersState.isLoading
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(Icons.groups_rounded),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+
+                  // FAB 2: Compartir posició ON/OFF (usa la configuració del Perfil)
+                  FloatingActionButton.small(
+                    heroTag: 'toggle_broadcast_fab',
+                    shape: const CircleBorder(),
+                    tooltip: peersState.broadcastEnabled
+                        ? l10n.broadcastActiveTooltip
+                        : l10n.broadcastInactiveTooltip,
+                    backgroundColor: peersState.broadcastEnabled
+                        ? theme.colorScheme.primary
+                        : theme.colorScheme.surface,
+                    foregroundColor: peersState.broadcastEnabled
+                        ? Colors.white
+                        : theme.colorScheme.onSurfaceVariant,
+                    onPressed: () =>
+                        ref.read(peersProvider.notifier).toggleBroadcast(),
+                    child: const Icon(Icons.radar_rounded),
+                  ),
+
+                  // FAB 3 (existent): SmartCenter quan l'usuari mou el mapa
+                  if (!_smartCenterEnabled) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    FloatingActionButton.small(
+                      heroTag: 'smart_center_fab',
+                      shape: const CircleBorder(),
+                      tooltip: l10n.centerOnLocationTooltip,
+                      onPressed: _enableSmartCenter,
+                      child: const Icon(Icons.gps_fixed_rounded),
+                    ),
+                  ],
+                ],
               ),
             ),
 
@@ -676,6 +801,176 @@ class _MetricItem extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _SyncStatusBadge extends StatelessWidget {
+  final TrackSyncState syncState;
+  final bool broadcastEnabled;
+  final VoidCallback onTapSync;
+
+  const _SyncStatusBadge({
+    required this.syncState,
+    required this.broadcastEnabled,
+    required this.onTapSync,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    IconData icon;
+    Color iconColor;
+    String tooltip;
+
+    if (!broadcastEnabled && syncState.pendingCount == 0) {
+      icon = Icons.cloud_off_outlined;
+      iconColor = Colors.white70;
+      tooltip = l10n.syncModeLocalOnly;
+    } else if (syncState.isSyncing) {
+      icon = Icons.cloud_sync_rounded;
+      iconColor = Colors.white;
+      tooltip = l10n.syncingLabel;
+    } else if (syncState.pendingCount > 0) {
+      icon = Icons.cloud_upload_outlined;
+      iconColor = AppColors.accent;
+      tooltip = l10n.syncModeOffline(syncState.pendingCount);
+    } else {
+      icon = Icons.cloud_done_outlined;
+      iconColor = const Color(0xFFA5D6A7);
+      tooltip = l10n.syncedLabel;
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(right: AppSpacing.xs),
+      child: IconButton(
+        tooltip: tooltip,
+        onPressed: (syncState.isSyncing || syncState.pendingCount == 0)
+            ? null
+            : onTapSync,
+        icon: Badge(
+          isLabelVisible: syncState.pendingCount > 0,
+          backgroundColor: AppColors.accent,
+          textColor: Colors.black87,
+          label: Text('${syncState.pendingCount}'),
+          child: Icon(icon, color: iconColor, size: 22),
+        ),
+      ),
+    );
+  }
+}
+
+class _PeerInfoCard extends StatelessWidget {
+  final PeerLocation peer;
+  final VoidCallback onClose;
+
+  const _PeerInfoCard({
+    required this.peer,
+    required this.onClose,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final isRecent = peer.isRecent();
+    final statusColor =
+        isRecent ? const Color(0xFF43A047) : const Color(0xFFFB8C00);
+    final mins = DateTime.now().difference(peer.updatedAt).inMinutes;
+    final hh = peer.updatedAt.hour.toString().padLeft(2, '0');
+    final mm = peer.updatedAt.minute.toString().padLeft(2, '0');
+    final updatedLabel = mins <= 0
+        ? '${l10n.peerUpdatedJustNow} · $hh:$mm'
+        : '${l10n.peerUpdatedMinutesAgo(mins)} · $hh:$mm';
+
+    return Card(
+      elevation: 6,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm + 2,
+        ),
+        child: Row(
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                CircleAvatar(
+                  radius: 22,
+                  backgroundColor: theme.colorScheme.primaryContainer,
+                  backgroundImage:
+                      peer.avatarUrl != null && peer.avatarUrl!.isNotEmpty
+                          ? NetworkImage(peer.avatarUrl!)
+                          : null,
+                  child: peer.avatarUrl == null || peer.avatarUrl!.isEmpty
+                      ? Text(
+                          peer.initials,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: theme.colorScheme.onPrimaryContainer,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        )
+                      : null,
+                ),
+                Positioned(
+                  right: -2,
+                  bottom: -2,
+                  child: Container(
+                    width: 13,
+                    height: 13,
+                    decoration: BoxDecoration(
+                      color: statusColor,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: theme.colorScheme.surface,
+                        width: 2,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(width: AppSpacing.sm + 4),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    peer.displayName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  if (peer.clubName != null && peer.clubName!.isNotEmpty)
+                    Text(
+                      peer.clubName!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
+                  Text(
+                    updatedLabel,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              onPressed: onClose,
+              icon: const Icon(Icons.close_rounded, size: 18),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

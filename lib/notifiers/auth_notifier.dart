@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cordada/models/auth_user.dart';
+import 'package:cordada/models/location_privacy.dart';
 import 'package:cordada/notifiers/locale_notifier.dart';
 import 'package:cordada/services/api_client.dart';
 import 'package:cordada/services/auth_service.dart';
@@ -195,6 +196,8 @@ class AuthNotifier extends Notifier<AuthState> {
     required String telefon,
     required String contacteEmergencia,
     required String idioma,
+    DefaultSharePrivacy? shareLocationPermission,
+    List<int>? allowedLocationUserIds,
   }) async {
     state = state.copyWith(isSubmitting: true, clearError: true);
     try {
@@ -205,6 +208,8 @@ class AuthNotifier extends Notifier<AuthState> {
             telefon: telefon,
             contacteEmergencia: contacteEmergencia,
             idioma: idioma,
+            shareLocationPermission: shareLocationPermission,
+            allowedLocationUserIds: allowedLocationUserIds,
           );
       await ref.read(localeProvider.notifier).setLanguageCode(updated.idioma);
       state = state.copyWith(

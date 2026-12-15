@@ -129,5 +129,54 @@
   "removePhotoAction": "Eliminar foto",
   "cropPhotoTitle": "Retallar foto",
   "avatarUpdated": "Foto de perfil actualitzada",
-  "avatarRemoved": "Foto de perfil eliminada"
+  "avatarRemoved": "Foto de perfil eliminada",
+  "elevationButton": "Elevació",
+  "privacySectionTitle": "Privacitat i ubicació",
+  "privacyDefaultLabel": "Qui pot veure la meva posició per defecte",
+  "privacyNone": "Ningú",
+  "privacyClub": "El meu centre excursionista",
+  "privacyEveryone": "Tots els usuaris",
+  "sessionScopeTitle": "Visibilitat en aquesta sessió",
+  "sessionScopeSubtitle": "Tria qui pot veure la teva posició mentre graves ara.",
+  "sessionScopeOuting": "Grup de la sortida",
+  "sessionScopeClub": "El meu centre",
+  "sessionScopeAll": "Tots",
+  "broadcastActiveTooltip": "Compartint ubicació (mantén premut per canviar l'abast)",
+  "broadcastInactiveTooltip": "Ubicació privada (només gravació local)",
+  "peersVisibleTooltip": "Amagar companys al mapa",
+  "peersHiddenTooltip": "Mostrar companys al mapa",
+  "peerUpdatedJustNow": "Actualitzat ara mateix",
+  "peerUpdatedMinutesAgo": "Actualitzat fa {minutes} min",
+  "@peerUpdatedMinutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "peerStatusRecent": "En línia",
+  "peerStatusDelayed": "Sincronització retardada",
+  "syncModeOffline": "En cua offline ({count})",
+  "@syncModeOffline": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncModeLocalOnly": "Només local",
+  "privacySelectedMembers": "Usuaris individuals del meu centre",
+  "selectClubMembersHint": "Tria quins companys del teu centre poden veure la teva posició:",
+  "noClubMembersAvailable": "No hi ha altres membres actius al teu centre excursionista.",
+  "shareLocationConfigTitle": "Compartir ubicació",
+  "shareWithAllClub": "Compartir amb tot el grup excursionista",
+  "selectedMembersCount": "{count} companys seleccionats",
+  "@selectedMembersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "acceptAction": "Acceptar"
 }

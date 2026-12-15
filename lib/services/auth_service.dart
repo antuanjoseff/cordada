@@ -1,11 +1,36 @@
+import 'package:shared_preferences/shared_preferences.dart';
+
 import 'package:cordada/models/auth_user.dart';
+import 'package:cordada/models/location_privacy.dart';
 import 'package:cordada/services/api_client.dart';
 
 /// Servei d'autenticació JWT contra `/api/auth/`.
 class AuthService {
+  static const _privacyPrefsPrefix = 'cordada_share_privacy_';
   final ApiClient _api;
 
   AuthService(this._api);
+
+  Future<AuthUser> _applyLocalPrivacyFallback(
+    AuthUser user,
+    Map<String, dynamic> rawJson,
+  ) async {
+    if (rawJson.containsKey('share_location_permission') &&
+        rawJson['share_location_permission'] is String) {
+      return user;
+    }
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString('$_privacyPrefsPrefix${user.id}');
+    if (saved == null) return user;
+    return user.copyWith(
+      shareLocationPermission: DefaultSharePrivacy.fromApiValue(saved),
+    );
+  }
+
+  Future<void> _saveLocalPrivacy(int userId, DefaultSharePrivacy privacy) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('$_privacyPrefsPrefix$userId', privacy.apiValue);
+  }
 
   Future<bool> hasStoredTokens() async {
     final access = await _api.tokenStorage.readAccessToken();
@@ -41,7 +66,7 @@ class AuthService {
 
     final userJson = data['usuari'];
     if (userJson is Map<String, dynamic>) {
-      return AuthUser.fromJson(userJson);
+      return _applyLocalPrivacyFallback(AuthUser.fromJson(userJson), userJson);
     }
     return fetchMe();
   }
@@ -92,7 +117,7 @@ class AuthService {
     if (data is! Map<String, dynamic>) {
       throw const ApiException(message: 'unexpected_error');
     }
-    return AuthUser.fromJson(data);
+    return _applyLocalPrivacyFallback(AuthUser.fromJson(data), data);
   }
 
   Future<AuthUser> updateMe({
@@ -102,6 +127,8 @@ class AuthService {
     String? telefon,
     String? contacteEmergencia,
     String? idioma,
+    DefaultSharePrivacy? shareLocationPermission,
+    List<int>? allowedLocationUserIds,
   }) async {
     final payload = <String, dynamic>{};
     if (email != null) payload['email'] = email.trim();
@@ -112,6 +139,12 @@ class AuthService {
       payload['contacte_emergencia'] = contacteEmergencia.trim();
     }
     if (idioma != null) payload['idioma'] = idioma;
+    if (shareLocationPermission != null) {
+      payload['share_location_permission'] = shareLocationPermission.apiValue;
+    }
+    if (allowedLocationUserIds != null) {
+      payload['ubicacio_usuaris_permesos'] = allowedLocationUserIds;
+    }
 
     final data = await _api.patch(
       '/auth/me/',
@@ -121,7 +154,18 @@ class AuthService {
     if (data is! Map<String, dynamic>) {
       throw const ApiException(message: 'unexpected_error');
     }
-    return AuthUser.fromJson(data);
+    var user = AuthUser.fromJson(data);
+    if (shareLocationPermission != null) {
+      await _saveLocalPrivacy(user.id, shareLocationPermission);
+      user = user.copyWith(
+        shareLocationPermission: shareLocationPermission,
+        allowedLocationUserIds:
+            allowedLocationUserIds ?? user.allowedLocationUserIds,
+      );
+    } else {
+      user = await _applyLocalPrivacyFallback(user, data);
+    }
+    return user;
   }
 
   Future<AuthUser> uploadAvatar(String filePath) async {

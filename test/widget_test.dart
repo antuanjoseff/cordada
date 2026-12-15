@@ -8,7 +8,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:cordada/main.dart';
 import 'package:cordada/models/auth_user.dart';
+import 'package:cordada/models/location_privacy.dart';
 import 'package:cordada/notifiers/auth_notifier.dart';
+import 'package:cordada/notifiers/peers_notifier.dart';
 import 'package:cordada/services/api_client.dart';
 import 'package:cordada/services/track_points_queue.dart';
 import 'package:cordada/services/track_sync_service.dart';
@@ -251,6 +253,59 @@ void main() {
       expect(secondRun.pointsSent, 4);
       expect(await queue.countUnsynced(), 0);
       expect(sentBatchSizes, [3, 3, 1]);
+    },
+  );
+
+  test(
+    'PeersNotifier manages broadcast toggle, session override, and outing filter',
+    () async {
+      final storage = _InMemoryTokenStorage();
+      final mockHttp = MockClient((_) async => http.Response('[]', 200));
+      final api = ApiClient(tokenStorage: storage, httpClient: mockHttp);
+
+      final container = ProviderContainer(
+        overrides: [
+          apiClientProvider.overrideWithValue(api),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      // Estat inicial: club per defecte (broadcast actiu, peers amagats)
+      expect(container.read(peersProvider).broadcastEnabled, isTrue);
+      expect(container.read(peersProvider).showPeersOnMap, isFalse);
+
+      // Toggle broadcast OFF -> Ningú (només local)
+      container.read(peersProvider.notifier).toggleBroadcast();
+      expect(container.read(peersProvider).broadcastEnabled, isFalse);
+      expect(
+        container.read(peersProvider).shareLocationPermission,
+        SessionShareScope.none,
+      );
+
+      // Override manual d'abast de sessió
+      container
+          .read(peersProvider.notifier)
+          .setSessionScope(SessionShareScope.outingGroup);
+      expect(container.read(peersProvider).broadcastEnabled, isTrue);
+      expect(
+        container.read(peersProvider).shareLocationPermission,
+        SessionShareScope.outingGroup,
+      );
+
+      // Activar des d'Explorar ("Veure ruta al mapa") filtra pel club/sortida
+      await container.read(peersProvider.notifier).enablePeersForOuting(
+            outingId: 7,
+            clubName: 'Grup Excursionista de les Gavarres',
+            routeCoords: const [
+              [2.82, 41.97, 100.0],
+              [2.85, 41.99, 400.0],
+            ],
+          );
+      final afterOuting = container.read(peersProvider);
+      expect(afterOuting.showPeersOnMap, isTrue);
+      expect(afterOuting.filterOutingId, 7);
+      expect(afterOuting.filterClubName, 'Grup Excursionista de les Gavarres');
+      expect(afterOuting.peers, isNotEmpty);
     },
   );
 }
